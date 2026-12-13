@@ -1,0 +1,23 @@
+Tài nguyên của trang sinh nhật
+
+Ảnh mẫu từ Unsplash
+01.jpg   https://images.unsplash.com/photo-1529156069898-49953e39b3ac
+02.jpg   https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1
+03.jpg   https://images.unsplash.com/photo-1518895949257-7621c3c786d7
+04.jpg   https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e
+05.jpg   https://images.unsplash.com/photo-1524504388940-b1c1722653e1
+06.jpg   https://images.unsplash.com/photo-1513151233558-d860c5398176
+
+Thư viện Three.js r160
+https://threejs.org/
+Giấy phép trong vendor/LICENSE-three.txt
+
+Phông chữ Coiny và Nunito từ Google Fonts
+https://fonts.google.com/specimen/Coiny
+https://fonts.google.com/specimen/Nunito
+Giấy phép trong thư mục fonts
+
+Phông trời sky.png được tạo bằng công cụ ImageGen tích hợp.
+Lời nhắc tạo ảnh gốc
+
+Wide landscape 16:9 full-bleed environment plate for the background of a premium stylized 3D animated birthday website, cinematic whimsical candy sky at sunset, an open space above the clouds. The TOP HALF is mostly clean clear luminous periwinkle-blue sky, blending to light lavender, then to pastel blush pink and a soft peach radiance in the lower middle, with top a deeper cornflower periwinkle blue. Gorgeous huge soft fluffy volumetric cumulus cloud banks coming in from the extreme left, right and bottom edges. The tallest cloud puff reaches up to the halfway point on the left edge. The lower right cloud bank is softly illuminated peach and pink, moonlight lavender in shadows, silky smooth matte texture. A few very small distant pale pink puffs on far sides at 35 percent. Peaceful, dreamy, pure clean satiny rendering, bright and cheerful like a high end 3D family film. A sprinkling of tiny pinprick white stars faintly visible in the blue. Atmospheric depth and warm soft backlighting, soft diffusion. Leave the entire center and top open sky. Only sky and clouds. No text, no objects, no balloons or buildings, no island, no characters, no sun or moon disk, no streaks, no UI or frames.

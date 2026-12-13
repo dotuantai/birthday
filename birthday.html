@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#869aff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffda6a' stroke='%23ee8851' stroke-width='1.6' stroke-linejoin='round' d='M12 1.5 15.4 8 22.6 9.2 17.4 14.6 18.6 22 12 18.4 5.4 22 6.6 14.6 1.4 9.2 8.6 8Z'/%3E%3C/svg%3E">
+  <title>Happy Birthday!</title>
+  <link rel="stylesheet" href="birthday/style.css">
+  <link rel="stylesheet" href="birthday/surprises.css">
+  <link rel="stylesheet" href="birthday/balloons.css">
+  <link rel="stylesheet" href="birthday/journeys.css">
+</head>
+<body>
+  <main id="world" aria-label="Đảo sinh nhật 3D">
+    <div class="sky" aria-hidden="true"></div>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <div id="stars" aria-hidden="true"></div>
+    <div id="prints" aria-hidden="true"></div>
+    <canvas id="stage" tabindex="0" aria-label="Kéo hoặc dùng các phím mũi tên để xoay đảo. Cuộn để phóng to."></canvas>
+    <div class="headline"><h1 id="headline"></h1></div>
+    <div id="discover">
+      <button id="rabbitBtn" class="chip">Thỏ giao quà</button>
+      <button id="galaxyBtn" class="chip">Ngân hà kỷ niệm</button>
+    </div>
+    <button type="button" id="music" class="chip" aria-pressed="false">
+      <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="musicText">Bật nhạc</span>
+    </button>
+    <div class="tools">
+      <button class="circle" id="reset" aria-label="Về góc nhìn ban đầu" title="Góc nhìn ban đầu"><i data-icon="reset"></i></button>
+      <button class="circle" id="full" aria-label="Toàn màn hình" title="Toàn màn hình"><i data-icon="expand"></i></button>
+    </div>
+    <div class="hint" id="hint"><i data-icon="drag"></i>Kéo để xoay</div>
+    <nav aria-label="Quà sinh nhật">
+      <button class="chip" id="letterBtn"><i data-icon="mail"></i>Lời chúc</button>
+      <button class="chip" id="bouquetBtn"><i data-icon="flower"></i>Bó hoa</button>
+      <button class="chip action" id="blow"><i data-icon="flame"></i><span>Thổi nến</span></button>
+      <button class="chip" id="balloonsBtn"><i data-icon="balloon"></i>Bóng bay</button>
+      <button class="chip" id="albumBtn"><i data-icon="photo"></i><span>Album<span class="albumSuffix"> ảnh</span></span></button>
+    </nav>
+    <div class="zoom">
+      <button aria-label="Thu nhỏ" id="minus"><i data-icon="minus"></i></button>
+      <button aria-label="Phóng to" id="plus"><i data-icon="plus"></i></button>
+    </div>
+    <div id="notice" role="status"></div>
+  </main>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <dialog id="delivery" class="journey" aria-labelledby="deliveryTitle">
+    <button class="close circle" aria-label="Về đảo"><i data-icon="close"></i></button>
+    <h2 id="deliveryTitle"></h2>
+    <button class="chip action" id="openParcel" autofocus>Mở quà</button>
+    <section id="giftTicket" hidden>
+      <div class="ticketHeart" aria-hidden="true">♥</div>
+      <div id="ticketName"></div>
+      <h3 id="ticketGift"></h3>
+      <p id="ticketNote"></p>
+      <button class="chip action" id="acceptGift">Nhận quà</button>
+    </section>
+  </dialog>
+  <dialog id="galaxy" class="journey" aria-labelledby="galaxyTitle">
+    <canvas id="cosmos" aria-hidden="true"></canvas>
+    <canvas id="asciiCake" aria-label="Bánh sinh nhật ASCII ba tầng" aria-hidden="true"></canvas>
+    <button class="close circle" aria-label="Về đảo"><i data-icon="close"></i></button>
+    <h2 id="galaxyTitle">Ngân hà kỷ niệm</h2>
+    <div id="orbit" aria-label="Kéo để xoay các bức ảnh"></div>
+    <div id="galaxyControls">
+      <div id="orbitTools">
+        <button class="circle" id="orbitPrev" aria-label="Ảnh trước"><i data-icon="left"></i></button>
+        <div><strong id="memoryCaption" aria-live="polite"></strong><small>Kéo để xoay · Chạm để xem</small></div>
+        <button class="circle" id="orbitNext" aria-label="Ảnh sau"><i data-icon="right"></i></button>
+      </div>
+      <button class="chip action" id="constellation">Kết sao thành chữ</button>
+      <button class="chip" id="replayCake" hidden>Xem lại</button>
+      <button class="chip" id="orbitBack" hidden>Trở lại ảnh</button>
+      <button class="chip" id="islandBack" hidden>Về đảo</button>
+    </div>
+    <div id="cosmicMessage" role="status"></div>
+  </dialog>
+  <dialog id="balloons" aria-labelledby="balloonsTitle">
+    <button class="close circle" aria-label="Đóng"><i data-icon="close"></i></button>
+    <h2 id="balloonsTitle">Thả bóng bay</h2>
+    <div id="balloonGame">
+      <p>Chạm vào từng quả bóng để gom đủ 6 ngôi sao và mở thiệp bí mật.</p>
+      <div id="balloonField"></div>
+      <div id="collectedStars" aria-hidden="true"></div>
+    </div>
+    <div id="balloonPrize" hidden>
+      <canvas id="birthdayCard" width="1080" height="1350" role="img"></canvas>
+      <div class="cardActions">
+        <button class="chip" id="replayBalloons"><i data-icon="reset"></i>Chơi lại</button>
+        <button class="chip action" id="saveCard"><i data-icon="download"></i>Tải thiệp</button>
+      </div>
+    </div>
+    <div id="balloonStatus" role="status"></div>
+  </dialog>
+  <dialog id="bouquet" aria-labelledby="bouquetTitle">
+    <button class="close circle" aria-label="Đóng"><i data-icon="close"></i></button>
+    <h2 id="bouquetTitle"></h2>
+    <div id="flowers">
+      <canvas id="flowerCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div id="flowerWords" aria-live="polite"></div>
+    <button class="chip" id="bloomAll">Cho hoa nở hết</button>
+  </dialog>
+  <dialog id="letter" aria-labelledby="letterTitle">
+    <button class="close circle" aria-label="Đóng"><i data-icon="close"></i></button>
+    <div class="seal" aria-hidden="true">♥</div>
+    <h2 id="letterTitle"></h2>
+    <div id="message"></div>
+    <p class="signature"></p>
+  </dialog>
+  <dialog id="album" aria-labelledby="caption">
+    <button class="close circle" aria-label="Đóng"><i data-icon="close"></i></button>
+    <img id="photo" alt="" draggable="false">
+    <footer>
+      <button class="circle" id="prev" aria-label="Ảnh trước"><i data-icon="left"></i></button>
+      <div><h2 id="caption"></h2><small id="position"></small></div>
+      <button class="circle" id="next" aria-label="Ảnh sau"><i data-icon="right"></i></button>
+    </footer>
+  </dialog>
+  <script src="birthday/vendor/three.min.js"></script>
+  <script src="birthday/content.js"></script>
+  <script src="birthday/bouquet.js"></script>
+  <script src="birthday/delivery.js"></script>
+  <script src="birthday/ascii-cake.js"></script>
+  <script src="birthday/galaxy.js"></script>
+  <script src="birthday/world.js"></script>
+  <script src="birthday/surprises.js"></script>
+  <script src="birthday/balloons.js"></script>
+  <script src="birthday/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+#balloons {
+  width:min(92vw,510px); max-height:94dvh; text-align:center; padding:28px 22px 26px;
+  background:radial-gradient(ellipse at 10% 91%,#fff9ee 0 10%,transparent 10.4%),
+    radial-gradient(ellipse at 97% 93%,#fff9ee 0 15%,transparent 15.4%),
+    radial-gradient(ellipse at 82% 105%,#fff9ee 0 18%,transparent 18.4%),
+    radial-gradient(ellipse at 9% 107%,#fff9ee 0 24%,transparent 24.4%),
+    linear-gradient(#c6eeff,#e2e1ff 45%,#ffe0ec 86%,#fff9ee);
+  overscroll-behavior:contain;
+}
+#balloonsTitle { margin:0 36px 7px; color:#7152a6; font:400 28px/1.25 coiny,nunito,sans-serif; overflow-wrap:anywhere }
+#balloonGame p { margin:0 auto; max-width:355px; line-height:1.4; text-wrap:balance }
+#balloonField {
+  display:grid; grid-template-columns:repeat(3,1fr); place-items:center;
+  width:100%; max-width:416px; margin:12px auto 0;
+}
+.popBalloon {
+  position:relative; width:100%; height:min(21dvh,38vw,181px);
+  touch-action:manipulation; border-radius:45%; transition:none;
+}
+.popBalloon canvas {
+  height:92%; max-width:96%; object-fit:contain; pointer-events:none;
+  filter:drop-shadow(0 6px 6px #88508a26); transform-origin:center 38%;
+  animation:balloonBreeze 2.6s var(--delay) infinite alternate ease-in-out;
+}
+@keyframes balloonBreeze {
+  from { transform:translate(-4%,7%) rotate(-8deg) }
+  to { transform:translate(5%,-6%) rotate(8deg) }
+}
+.popBalloon:nth-child(2),.popBalloon:nth-child(5) { top:9% }
+.popBalloon:hover canvas,.popBalloon:focus-visible canvas { animation-play-state:paused }
+#balloonField .popBalloon:disabled { opacity:1; pointer-events:none }
+.popBalloon:disabled canvas { visibility:hidden }
+.popBalloon:disabled::before,.popBalloon:disabled::after {
+  position:absolute; left:50%; top:39%; translate:-50% -50%; pointer-events:none;
+  color:#ffcc4d; animation:balloonBurst .56s ease-out; opacity:0;
+}
+.popBalloon:disabled::before {
+  content:'★'; font:54px/1 sans-serif; -webkit-text-stroke:3px white; paint-order:stroke fill;
+  filter:drop-shadow(0 3px 4px #eb8697);
+}
+.popBalloon:disabled::after {
+  content:''; width:8px; height:8px; border-radius:50%;
+  box-shadow:38px 26px #ff799d,-12px 42px #ffb52a,-40px 2px #5cd5be,2px -45px #fff,
+    35px -31px #ad83ed,-31px -28px #fc8,48px 0 #ffe8ac,-39px 32px white;
+}
+@keyframes balloonBurst {
+  0% { opacity:1; transform:scale(.2) rotate(-35deg) }
+  40% { opacity:1; transform:scale(1.12) rotate(0deg) }
+  100% { opacity:0; transform:scale(1.4) translateY(-12px) }
+}
+#collectedStars {
+  display:flex; width:fit-content; padding:7px 18px 10px; margin:24px auto 0; border:2px solid white;
+  border-radius:32px; gap:8px; background:#fffaf1; box-shadow:0 4px 0 #e7cfdc; color:#e0d4e4;
+  font:clamp(21px,6vw,30px)/1 sans-serif;
+}
+#collectedStars .earned {
+  color:#ffc749; text-shadow:0 2px #eb8844; animation:pop .4s ease-out;
+}
+#balloonStatus { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#birthdayCard {
+  display:block; width:min(100%, 45dvh, 354px); margin:14px auto 21px;
+  box-shadow:0 8px 22px #703c7c33; border-radius:16px; animation:pop .5s ease;
+}
+.cardActions { display:flex; justify-content:center; align-items:center; gap:14px }
+.cardActions .chip { height:46px; padding:0 19px; font-size:16px; gap:7px }
+#saveCard svg { fill:none; stroke:white; width:22px; height:22px }
+@media(max-width:510px) {
+  #balloons { padding:24px 12px 22px }
+  #balloonsTitle { margin-inline:45px; font-size:clamp(19px,6vw,23px) }
+  #balloonGame p { font-size:15px }
+  .cardActions { gap:9px }
+  .cardActions .chip { padding-inline:12px; font-size:14px }
+}
+@media(orientation:landscape) and (max-height:550px) {
+  #balloons { padding:14px; width:min(95vw,675px) }
+  #balloonsTitle { font-size:21px; margin:3px 32px 10px }
+  #balloonGame:not([hidden]),#balloonPrize:not([hidden]) {
+    display:grid; grid-template-columns:56% 44%; align-items:center;
+  }
+  #balloonField { grid-row:1 / 3; grid-column:1; margin:0 }
+  .popBalloon { height:33dvh }
+  #balloonGame p { font-size:14px; align-self:end; padding-inline:8px }
+  #collectedStars { margin-top:14px; font-size:19px; gap:4px; padding:6px 10px; align-self:start }
+  #birthdayCard { margin:auto; width:50dvh }
+  .cardActions { flex-direction:column }
+}

@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII Birthday Cake &amp; Soundtrack · Pure HTML5/JS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%20width=%2216%22%20height=%2216%22><text y=%2214%22>🎂</text></svg>">
+  <style>
+/* Retro-Futuristic Festive Terminal Styling */
+:root {
+  --bg-color: #05080f;
+  --panel-bg: rgba(15, 18, 29, 0.88);
+  --border-color: #242c42;
+  --accent-gold: #ffc45a;
+  --accent-red: #f45866;
+  --accent-green: #38ef7d;
+  --accent-cyan: #7db9fc;
+  --text-main: #e0e8f6;
+  --text-dim: #7a869e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: Consolas, Menlo, Monaco, "Courier New", monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* Header */
+.app-header {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--panel-bg);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.title-group h1 {
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+  color: var(--accent-gold);
+  text-shadow: 0 0 10px rgba(255, 196, 90, 0.4);
+}
+
+.title-group p {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.header-badges {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.badge {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #141a2c;
+  border: 1px solid #2a3552;
+  color: var(--accent-cyan);
+}
+
+/* Stage Area */
+.stage-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0 90px 0;
+  width: 100%;
+}
+
+.split-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 196, 90, 0.15);
+  border: 1px solid var(--border-color);
+  background: #000;
+  transition: all 0.3s ease;
+}
+
+/* Canvas Display */
+#cake-canvas {
+  display: block;
+  max-width: 95vw;
+  max-height: 75vh;
+  object-fit: contain;
+  background: #05080f;
+}
+
+#code-canvas {
+  display: none;
+  width: 100%;
+  height: 480px;
+  background: #080b14;
+  border-top: 2px solid var(--border-color);
+}
+
+/* 9:16 Split Reel Mode */
+.split-wrapper.reel-mode {
+  max-width: 520px;
+  aspect-ratio: 9 / 16;
+}
+
+.split-wrapper.reel-mode #cake-canvas {
+  height: 58%;
+  max-height: none;
+  width: 100%;
+}
+
+.split-wrapper.reel-mode #code-canvas {
+  display: block;
+  height: 42%;
+  width: 100%;
+}
+
+/* Fit the original terminal between the header and the dock, even when
+   the settings wrap to a second row. */
+body {
+  height: 100dvh;
+  min-height: 460px;
+}
+.app-header, footer.control-bar { flex: none; }
+footer.control-bar { position: static; width: 100%; }
+.stage-container { flex: 1; min-height: 0; padding: 10px 0; container-type: size; }
+.split-wrapper { width: min(95vw, 76.53cqh, 900px); }
+#cake-canvas { width: 100%; max-height: none; cursor: pointer; }
+.split-wrapper.reel-mode { width: min(95vw, 56.25cqh, 520px); }
+#theme-select, #view-mode-select { max-width: 265px; }
+#time-display { white-space: nowrap; }
+@media (max-width: 800px) {
+  .header-badges { display: none; }
+  .title-group h1 { font-size: clamp(0.7rem, 3.2vw, 0.93rem); letter-spacing: 0; }
+  header.app-header { padding: 10px; }
+  .title-group p { font-size: clamp(0.55rem, 2.45vw, 0.68rem); }
+  .action-group { flex-wrap: wrap; justify-content: center; }
+  footer.control-bar { padding: 9px 5px; }
+  footer .actions-row { gap: 6px; }
+  footer button, footer select { font-size: 0.72rem; padding: 6px; }
+  #view-mode-select { max-width: 112px; }
+  #theme-select { max-width: 152px; }
+  #message-input { width: 156px; }
+}
+@media (max-height: 580px) {
+  .app-header { display: none; }
+  body { min-height: 340px; }
+}
+
+/* Control Bar (Docked Bottom) */
+.control-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-color);
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 30;
+}
+
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+#time-display {
+  font-size: 0.82rem;
+  color: var(--accent-gold);
+  min-width: 110px;
+}
+
+.slider-track {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  background: #1c2438;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(255, 196, 90, 0.8);
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button {
+  background: #141a2c;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #1e2742;
+  border-color: var(--accent-gold);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 196, 90, 0.2);
+}
+
+button.primary {
+  background: #252b45;
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  font-weight: bold;
+}
+
+button.primary:hover {
+  background: var(--accent-gold);
+  color: #05080f;
+}
+
+select,
+input[type="text"] {
+  background: #141a2c;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+select:focus,
+input[type="text"]:focus {
+  border-color: var(--accent-gold);
+}
+
+.toggle-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#slider-volume {
+  width: 60px;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .actions-row {
+    justify-content: center;
+  }
+
+  .app-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation / Header -->
+  <header class="app-header">
+    <div class="title-group">
+      <h1>🎂 ASCII Birthday Cake &amp; Procedural Soundtrack</h1>
+      <p>3D Point Cloud · Multi-Scale Bloom · 80s Synth-Pop Web Audio</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge">Web Audio 44.1kHz</span>
+      <span class="badge">Single-File HTML/CSS/JS</span>
+      <span class="badge">60 FPS</span>
+    </div>
+  </header>
+
+  <!-- Interactive Stage -->
+  <main class="stage-container">
+    <div class="split-wrapper" id="split-wrapper">
+      <canvas id="cake-canvas" width="900" height="1176" title="Click or press Space to play with music"></canvas>
+      <canvas id="code-canvas" width="792" height="480"></canvas>
+    </div>
+
+  </main>
+
+  <!-- Docked Control Bar -->
+  <footer class="control-bar">
+    <!-- Timeline Scrubber -->
+    <div class="timeline-row">
+      <span id="time-display">00.00s / 20.00s</span>
+      <input type="range" id="timeline-slider" class="slider-track" min="0" max="1000" value="0" step="1">
+    </div>
+
+    <!-- Action Buttons & Settings -->
+    <div class="actions-row">
+      <!-- Playback Controls -->
+      <div class="action-group">
+        <button id="btn-play" class="primary">▶ Play</button>
+        <button id="btn-restart" title="Shortcut: R">↺ Restart</button>
+      </div>
+
+      <!-- Audio Settings -->
+      <div class="action-group">
+        <button id="btn-mute" title="Shortcut: M">🔊 Mute</button>
+        <div class="volume-container">
+          <input type="range" id="slider-volume" class="slider-track" min="0" max="1" step="0.05" value="0.85">
+        </div>
+        <select id="theme-select" title="Festive Soundtrack Theme">
+          <option value="birthday">Happy Birthday (Music Box)</option>
+          <option value="synth">Happy Birthday (80s Synth)</option>
+          <option value="last_christmas">Wham! Last Christmas (80s Synth)</option>
+          <option value="traditional">Traditional Carol (Music Box)</option>
+          <option value="custom">Load Custom Music...</option>
+        </select>
+        <input type="file" id="custom-file-input" accept="audio/*" style="display: none;">
+        <button id="btn-custom-file" style="display: none;">Upload Track</button>
+      </div>
+
+      <!-- Custom Greeting -->
+      <div class="action-group">
+        <input type="text" id="message-input" maxlength="65" value="H A P P Y   B I R T H D A Y" placeholder="Greeting Message" size="24">
+      </div>
+
+      <!-- View & Display Options -->
+      <div class="action-group">
+        <select id="view-mode-select" title="Switch Display Layout">
+          <option value="terminal">Classic Terminal</option>
+          <option value="reel">9:16 Split Reel (with Live Code)</option>
+        </select>
+        <label class="toggle-label" title="Toggle Additive Bloom Effect">
+          <input type="checkbox" id="toggle-bloom" checked> Bloom
+        </label>
+        <button id="btn-screenshot" title="Shortcut: S">📸 Screenshot</button>
+        <button id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+// ============================================================================
+// 1. Procedural Festive Audio Synthesizer (Web Audio API)
+// ============================================================================
+
+const SAMPLE_RATE = 44100;
+
+const NOTE_MAP = {
+  "A1": 55.00, "B1": 61.74,
+  "C#2": 69.30, "D2": 73.42, "E2": 82.41, "F#2": 92.50, "G2": 98.00, "A2": 110.00, "B2": 123.47,
+  "C3": 130.81, "C#3": 138.59, "D3": 146.83, "E3": 164.81, "F3": 174.61, "F#3": 185.00, "G3": 196.00, "A3": 220.00, "B3": 246.94,
+  "C4": 261.63, "C#4": 277.18, "D4": 293.66, "E4": 329.63, "F4": 349.23, "F#4": 369.99, "G4": 392.00, "A4": 440.00, "Bb4": 466.16, "B4": 493.88,
+  "C5": 523.25, "C#5": 554.37, "D5": 587.33, "E5": 659.25, "F5": 698.46, "F#5": 739.99, "G5": 783.99, "A5": 880.00, "B5": 987.77,
+  "C6": 1046.50, "C#6": 1108.73, "D6": 1174.66, "E6": 1318.51, "F#6": 1479.98, "G6": 1567.98, "A6": 1760.00,
+};
+
+class SimpleRNG {
+  constructor(seed = 1984) {
+    this.m = 0x80000000;
+    this.a = 1103515245;
+    this.c = 12345;
+    this.state = seed ? seed : Math.floor(Math.random() * (this.m - 1));
+  }
+  next() {
+    this.state = (this.a * this.state + this.c) % this.m;
+    return this.state / (this.m - 1);
+  }
+  normal(mean = 0, std = 1) {
+    let u = 1 - this.next();
+    let v = this.next();
+    let z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    return z * std + mean;
+  }
+}
+
+function bellVoice(freq, dur, amp = 0.25) {
+  const n = Math.max(1, Math.floor(dur * SAMPLE_RATE));
+  const sig = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const atk = Math.min(t / 0.006, 1.0);
+    const env1 = atk * Math.exp(-t * 3.1);
+    const env2 = atk * Math.exp(-t * 6.5);
+    const env3 = atk * Math.exp(-t * 11.0);
+    const s = 0.65 * Math.sin(2.0 * Math.PI * freq * t) * env1
+            + 0.24 * Math.sin(2.0 * Math.PI * freq * 2.0 * t) * env2
+            + 0.11 * Math.sin(2.0 * Math.PI * freq * 3.0 * t) * env3
+            + 0.05 * Math.sin(2.0 * Math.PI * freq * 4.02 * t) * env3;
+    sig[i] = s * amp;
+  }
+  return sig;
+}
+
+function synthLeadVoice(freq, dur, amp = 0.24) {
+  const tail = 0.22;
+  const totalDur = dur + tail;
+  const n = Math.max(1, Math.floor(totalDur * SAMPLE_RATE));
+  const sig = new Float32Array(n);
+  let vibSum = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const atk = Math.min(t / 0.010, 1.0);
+    const hold = (t <= dur) ? 1.0 : Math.exp(-(t - dur) / 0.075);
+    const decay = Math.exp(-t * (0.95 / Math.max(dur, 0.35)));
+    const env = atk * hold * decay;
+
+    const vibFactor = Math.min(Math.max((t - 0.18) / 0.25, 0.0), 1.0);
+    const vib = 0.003 * vibFactor * Math.sin(2.0 * Math.PI * 5.4 * t);
+    vibSum += vib;
+    const phase = 2.0 * Math.PI * freq * (t + vibSum / SAMPLE_RATE);
+
+    const chime = Math.exp(-t * 11.0);
+    const s = 0.58 * Math.sin(phase)
+            + 0.24 * Math.sin(2.0 * phase) * (0.55 + 0.45 * Math.exp(-t * 4.0))
+            + 0.10 * Math.sin(3.0 * phase) * Math.exp(-t * 6.0)
+            + 0.08 * Math.sin(4.0 * phase) * chime;
+    sig[i] = s * env * amp;
+  }
+  return sig;
+}
+
+function synthBassVoice(freq, dur = 0.23, amp = 0.21) {
+  const n = Math.max(1, Math.floor(dur * SAMPLE_RATE));
+  const sig = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const atk = Math.min(t / 0.004, 1.0);
+    const env = atk * Math.exp(-t * 11.5);
+    const brightEnv = atk * Math.exp(-t * 22.0);
+    const s = 0.66 * Math.sin(2.0 * Math.PI * freq * t) * env
+            + 0.26 * Math.sin(2.0 * Math.PI * freq * 2.0 * t) * brightEnv
+            + 0.11 * Math.sin(2.0 * Math.PI * freq * 3.0 * t) * brightEnv;
+    sig[i] = s * amp;
+  }
+  return sig;
+}
+
+function padChord(freqs, dur, amp = 0.08) {
+  const n = Math.max(1, Math.floor(dur * SAMPLE_RATE));
+  const sig = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const fadeIn = Math.min(t / 0.45, 1.0);
+    const fadeOut = Math.min((dur - t) / 0.55, 1.0);
+    const env = Math.min(Math.max(fadeIn * fadeOut, 0.0), 1.0);
+    let s = 0;
+    for (let f of freqs) {
+      s += Math.sin(2.0 * Math.PI * f * t) + 0.28 * Math.sin(2.0 * Math.PI * f * 2.0 * t);
+      s += 0.15 * Math.sin(2.0 * Math.PI * (f * 1.003) * t);
+    }
+    sig[i] = (s / Math.max(1, freqs.length)) * env * amp;
+  }
+  return sig;
+}
+
+function junoPadChord(freqs, dur, amp = 0.11) {
+  const n = Math.max(1, Math.floor(dur * SAMPLE_RATE));
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  const weights = [[1, 1.0], [2, 0.38], [3, 0.18], [4, 0.09], [5, 0.04]];
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const fadeIn = Math.min(t / 0.28, 1.0);
+    const fadeOut = Math.min((dur - t) / 0.35, 1.0);
+    const env = Math.min(Math.max(fadeIn * fadeOut, 0.0), 1.0);
+
+    let vL = 0, vR = 0;
+    for (let f of freqs) {
+      const fL = f * 0.9972;
+      const fR = f * 1.0028;
+      for (let [k, wt] of weights) {
+        vL += wt * Math.sin(2.0 * Math.PI * (fL * k) * t);
+        vR += wt * Math.sin(2.0 * Math.PI * (fR * k) * t);
+      }
+    }
+    const norm = Math.max(1, freqs.length);
+    left[i] = (vL / norm) * env * amp;
+    right[i] = (vR / norm) * env * amp;
+  }
+  return [left, right];
+}
+
+function popKick(amp = 0.22) {
+  const dur = 0.28;
+  const n = Math.floor(dur * SAMPLE_RATE);
+  const sig = new Float32Array(n);
+  let phaseSum = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const freq = 44.0 + 78.0 * Math.exp(-t * 32.0);
+    phaseSum += freq;
+    const phase = 2.0 * Math.PI * phaseSum / SAMPLE_RATE;
+    const env = Math.min(t / 0.002, 1.0) * Math.exp(-t * 11.0);
+    sig[i] = Math.sin(phase) * env * amp;
+  }
+  return sig;
+}
+
+function snare80s(rng, amp = 0.13) {
+  const dur = 0.22;
+  const n = Math.floor(dur * SAMPLE_RATE);
+  const sig = new Float32Array(n);
+  const center = 2800.0;
+  const q = 0.8;
+  const w0 = 2 * Math.PI * center / SAMPLE_RATE;
+  const alpha = Math.sin(w0) / (2 * q);
+  const b0 = alpha, b1 = 0, b2 = -alpha;
+  const a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha;
+
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const x0 = rng.normal(0.0, 1.0);
+    const filt = (b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    x2 = x1; x1 = x0;
+    y2 = y1; y1 = filt;
+
+    const body = Math.sin(2.0 * Math.PI * (185.0 * Math.exp(-t * 15.0) + 125.0) * t) * Math.exp(-t * 24.0);
+    const gated = (t < 0.12) ? Math.exp(-t * 7.5) : Math.exp(-0.12 * 7.5) * Math.exp(-(t - 0.12) * 32.0);
+    sig[i] = (0.75 * filt * gated + 0.35 * body) * amp;
+  }
+  return sig;
+}
+
+function addStereo(bufL, bufR, startS, mono, pan = 0.0) {
+  const i0 = Math.floor(startS * SAMPLE_RATE);
+  if (i0 >= bufL.length || i0 + mono.length <= 0) return;
+  const srcStart = Math.max(0, -i0);
+  const dstStart = Math.max(0, i0);
+  const length = Math.min(mono.length - srcStart, bufL.length - dstStart);
+  if (length <= 0) return;
+
+  const panClamped = Math.min(Math.max(pan, -1.0), 1.0);
+  const lGain = Math.sqrt(0.5 * (1.0 - panClamped));
+  const rGain = Math.sqrt(0.5 * (1.0 + panClamped));
+
+  for (let k = 0; k < length; k++) {
+    const s = mono[srcStart + k];
+    bufL[dstStart + k] += s * lGain;
+    bufR[dstStart + k] += s * rGain;
+  }
+}
+
+function addStereoPair(bufL, bufR, startS, stereoL, stereoR) {
+  const i0 = Math.floor(startS * SAMPLE_RATE);
+  if (i0 >= bufL.length || i0 + stereoL.length <= 0) return;
+  const srcStart = Math.max(0, -i0);
+  const dstStart = Math.max(0, i0);
+  const length = Math.min(stereoL.length - srcStart, bufL.length - dstStart);
+  if (length <= 0) return;
+
+  for (let k = 0; k < length; k++) {
+    bufL[dstStart + k] += stereoL[srcStart + k];
+    bufR[dstStart + k] += stereoR[srcStart + k];
+  }
+}
+
+function applyReverb(bufL, bufR) {
+  const n = bufL.length;
+  const outL = new Float32Array(bufL);
+  const outR = new Float32Array(bufR);
+  const taps = [
+    [Math.floor(0.037 * SAMPLE_RATE), 0.25, 0.14],
+    [Math.floor(0.061 * SAMPLE_RATE), 0.16, 0.23],
+    [Math.floor(0.097 * SAMPLE_RATE), 0.17, 0.11],
+    [Math.floor(0.149 * SAMPLE_RATE), 0.09, 0.15],
+  ];
+  for (let [delay, gSame, gCross] of taps) {
+    if (delay >= n) continue;
+    for (let i = delay; i < n; i++) {
+      const srcIdx = i - delay;
+      outL[i] += bufL[srcIdx] * gSame + bufR[srcIdx] * gCross;
+      outR[i] += bufR[srcIdx] * gSame + bufL[srcIdx] * gCross;
+    }
+  }
+  return [outL, outR];
+}
+
+function renderLastChristmas(bufL, bufR, duration, starTime) {
+  const beat = 60.0 / 108.0;
+  const bar = 4.0 * beat;
+  const rng = new SimpleRNG(1984);
+
+  const chords = [
+    [0.0, bar + 0.15, ["D3", "F#3", "A3", "C#4"]],
+    [1 * bar, 2 * bar + 0.15, ["D3", "F#3", "A3", "C#4"]],
+    [3 * bar, 2 * bar + 0.15, ["B2", "D3", "F#3", "A3"]],
+    [5 * bar, 2 * bar + 0.15, ["E3", "G3", "B3", "D4"]],
+    [7 * bar, 1.5 * bar + 0.1, ["A2", "D3", "E3", "G3"]],
+    [8.5 * bar, 0.25 * bar + 0.1, ["A2", "C#3", "E3", "G3"]],
+    [8.75 * bar, Math.max(0.5, duration - 8.75 * bar), ["D3", "F#3", "A3", "E4"]],
+  ];
+
+  for (let [t0, durC, notes] of chords) {
+    if (t0 >= duration) break;
+    const chordFreqs = notes.map(n => NOTE_MAP[n]);
+    const [padL, padR] = junoPadChord(chordFreqs, Math.min(durC, duration - t0 + 0.2), 0.095);
+    addStereoPair(bufL, bufR, t0, padL, padR);
+  }
+
+  const bassRoots = [
+    [0, 12, "D2", "C#2"],
+    [12, 20, "B1", "F#2"],
+    [20, 28, "E2", "G2"],
+    [28, 34, "A1", "A1"],
+  ];
+  for (let [bStart, bEnd, root, pickup] of bassRoots) {
+    const totalEighths = (bEnd - bStart) * 2;
+    for (let e = 0; e < totalEighths; e++) {
+      const tE = (bStart + e * 0.5) * beat;
+      if (tE >= duration - 0.1) break;
+      const note = (e === totalEighths - 1 && bEnd < 34) ? pickup : root;
+      addStereo(bufL, bufR, tE, synthBassVoice(NOTE_MAP[note], 0.21, 0.17), 0.0);
+    }
+  }
+
+  const kick = popKick(0.19);
+  const snare = snare80s(rng, 0.075);
+
+  const tSleighDur = 0.11;
+  const nSleigh = Math.floor(tSleighDur * SAMPLE_RATE);
+  const sleigh = new Float32Array(nSleigh);
+  for (let i = 0; i < nSleigh; i++) {
+    const t = i / SAMPLE_RATE;
+    sleigh[i] = rng.normal(0.0, 1.0) * Math.sin(2.0 * Math.PI * 6400.0 * t) * Math.exp(-t * 32.0) * 0.032;
+  }
+
+  const totalBeats = Math.floor(duration / beat);
+  for (let b = 0; b < totalBeats; b++) {
+    const tb = b * beat;
+    if (b < 35) {
+      if (b % 2 === 0) {
+        addStereo(bufL, bufR, tb, kick, 0.0);
+      } else {
+        addStereo(bufL, bufR, tb, snare, 0.04);
+      }
+      addStereo(bufL, bufR, tb, sleigh, 0.25);
+      if (tb + 0.5 * beat < duration - 0.15) {
+        const halfSleigh = new Float32Array(sleigh.length);
+        for (let j = 0; j < sleigh.length; j++) halfSleigh[j] = sleigh[j] * 0.65;
+        addStereo(bufL, bufR, tb + 0.5 * beat, halfSleigh, -0.25);
+      }
+    }
+  }
+
+  const introBells = ["D5", "F#5", "A5", "C#6", "A5", "F#5"];
+  for (let i = 0; i < introBells.length; i++) {
+    const ti = 0.15 + i * 0.5 * beat;
+    if (ti < duration - 0.2) {
+      addStereo(bufL, bufR, ti, bellVoice(NOTE_MAP[introBells[i]], 0.85, 0.15), -0.35 + 0.14 * i);
+    }
+  }
+
+  const melody = [
+    [4.00, "E5", 1.35], [5.50, "E5", 0.45], [6.00, "D5", 0.85], [7.00, "A4", 0.80],
+    [8.00, "E5", 0.45], [8.50, "E5", 0.45], [9.00, "F#5", 0.80], [10.00, "D5", 1.80],
+    [12.00, "B4", 0.45], [12.50, "B4", 0.45], [13.00, "E5", 0.45], [13.50, "E5", 0.45],
+    [14.00, "F#5", 0.48], [14.50, "D5", 1.30], [16.00, "B4", 0.45], [16.50, "C#5", 0.45],
+    [17.00, "D5", 0.45], [17.50, "C#5", 0.45], [18.00, "B4", 1.80],
+    [20.00, "F#5", 0.90], [21.00, "E5", 1.25], [22.50, "B4", 0.45], [23.00, "F#5", 0.48],
+    [23.50, "G5", 0.48], [24.00, "F#5", 0.48], [24.50, "E5", 2.50],
+    [28.00, "D5", 0.45], [28.50, "C#5", 0.45], [29.00, "D5", 0.45], [29.50, "C#5", 0.45],
+    [30.00, "C#5", 0.48], [30.50, "D5", 0.48], [31.00, "C#5", 0.85], [32.00, "A4", 2.00],
+    [34.50, "D5", 1.45],
+  ];
+
+  for (let idx = 0; idx < melody.length; idx++) {
+    const [bPos, note, bDur] = melody[idx];
+    const tNote = bPos * beat;
+    if (tNote >= duration - 0.15) continue;
+    const durS = Math.min(bDur * beat, Math.max(0.15, duration - tNote));
+    const lead = synthLeadVoice(NOTE_MAP[note], durS, 0.28);
+    const bellLayer = bellVoice(NOTE_MAP[note], Math.max(0.50, durS), 0.13);
+    const pan = (idx % 2 === 0) ? -0.14 : 0.14;
+    addStereo(bufL, bufR, tNote, lead, pan);
+    addStereo(bufL, bufR, tNote, bellLayer, -pan);
+  }
+
+  if (starTime < duration - 0.2) {
+    const sparkle = ["D5", "F#5", "A5", "C#6", "D6", "E6", "F#6", "A6"];
+    for (let i = 0; i < sparkle.length; i++) {
+      const ti = starTime + i * 0.052;
+      if (ti < duration - 0.15) {
+        addStereo(bufL, bufR, ti, bellVoice(NOTE_MAP[sparkle[i]], 1.5, 0.13), -0.6 + 1.2 * (i / Math.max(1, sparkle.length - 1)));
+      }
+    }
+  }
+}
+
+function renderTraditional(bufL, bufR, duration, starTime) {
+  const chords = [
+    [0.0, 2.6, ["C3", "G3", "C4", "E4"]],
+    [2.5, 2.6, ["F3", "C4", "F4", "A4"]],
+    [5.0, 2.6, ["D3", "A3", "D4", "F#4"]],
+    [7.5, 2.6, ["G3", "B3", "D4", "G4"]],
+    [10.0, 2.0, ["E3", "B3", "E4", "G4"]],
+    [11.8, 2.8, ["F3", "C4", "F4", "A4", "C5"]],
+    [14.5, 2.8, ["G3", "D4", "G4", "B4"]],
+    [17.2, 2.8, ["C3", "G3", "C4", "E4", "G4"]],
+  ];
+  for (let [t0, dur, notes] of chords) {
+    const chordFreqs = notes.map(n => NOTE_MAP[n]);
+    const pad = padChord(chordFreqs, dur, 0.10);
+    addStereo(bufL, bufR, t0, pad, 0.0);
+  }
+
+  const beat = 0.44;
+  const melody = [
+    [0.4, "D4", 1.0], [0.4 + beat, "G4", 1.0], [0.4 + 2 * beat, "G4", 0.5], [0.4 + 2.5 * beat, "A4", 0.5],
+    [0.4 + 3 * beat, "G4", 0.5], [0.4 + 3.5 * beat, "F#4", 0.5], [0.4 + 4 * beat, "E4", 1.0], [0.4 + 5 * beat, "E4", 1.0],
+    [0.4 + 6 * beat, "E4", 1.0], [0.4 + 7 * beat, "A4", 1.0], [0.4 + 8 * beat, "A4", 0.5], [0.4 + 8.5 * beat, "B4", 0.5],
+    [0.4 + 9 * beat, "A4", 0.5], [0.4 + 9.5 * beat, "G4", 0.5], [0.4 + 10 * beat, "F#4", 1.0], [0.4 + 11 * beat, "D4", 1.0],
+    [0.4 + 12 * beat, "D4", 1.0], [0.4 + 13 * beat, "B4", 1.0], [0.4 + 14 * beat, "B4", 0.5], [0.4 + 14.5 * beat, "C5", 0.5],
+    [0.4 + 15 * beat, "B4", 0.5], [0.4 + 15.5 * beat, "A4", 0.5], [0.4 + 16 * beat, "G4", 1.0], [0.4 + 17 * beat, "E4", 1.0],
+    [0.4 + 18 * beat, "D4", 0.5], [0.4 + 18.5 * beat, "D4", 0.5], [0.4 + 19 * beat, "E4", 1.0],
+    [0.4 + 20 * beat, "A4", 1.0], [0.4 + 21 * beat, "F#4", 1.0], [0.4 + 22 * beat, "G4", 2.0],
+  ];
+
+  for (let idx = 0; idx < melody.length; idx++) {
+    const [t0, note, bLen] = melody[idx];
+    const voice = bellVoice(NOTE_MAP[note], Math.max(0.8, bLen * 0.9), 0.22);
+    const pan = (idx % 2 === 0) ? -0.25 : 0.25;
+    addStereo(bufL, bufR, t0, voice, pan);
+  }
+
+  const sparkleNotes = ["C5", "E5", "G5", "B5", "C6", "D6", "E6", "G6"];
+  for (let i = 0; i < sparkleNotes.length; i++) {
+    const voice = bellVoice(NOTE_MAP[sparkleNotes[i]], 1.6, 0.16);
+    addStereo(bufL, bufR, starTime + i * 0.055, voice, -0.6 + 1.2 * (i / Math.max(1, sparkleNotes.length - 1)));
+  }
+
+  const tP2 = 12.6;
+  const phrase2 = [
+    [0.0, "G4", 1.0], [1 * beat, "C5", 1.0], [2 * beat, "C5", 1.0], [3 * beat, "C5", 1.0],
+    [4 * beat, "B4", 2.0], [6 * beat, "B4", 1.0], [7 * beat, "C5", 1.0],
+    [8 * beat, "B4", 1.0], [9 * beat, "A4", 1.0], [10 * beat, "G4", 2.0],
+    [12 * beat, "D5", 1.0], [13 * beat, "E5", 1.0], [14 * beat, "D5", 1.0], [15 * beat, "C5", 1.0],
+    [16 * beat, "G5", 1.2], [17 * beat, "E5", 1.5], [18.5 * beat, "C5", 2.5],
+  ];
+  for (let idx = 0; idx < phrase2.length; idx++) {
+    const [dtS, note, bLen] = phrase2[idx];
+    const tNote = tP2 + dtS;
+    if (tNote < duration - 0.5) {
+      const voice = bellVoice(NOTE_MAP[note], Math.max(0.9, bLen * 0.95), 0.23);
+      addStereo(bufL, bufR, tNote, voice, (idx % 2 === 0) ? 0.25 : -0.25);
+    }
+  }
+
+  const rng = new SimpleRNG(12);
+  const nTick = Math.floor(0.18 * SAMPLE_RATE);
+  const shimmer = new Float32Array(nTick);
+  for (let i = 0; i < nTick; i++) {
+    const t = i / SAMPLE_RATE;
+    shimmer[i] = rng.normal(0.0, 1.0) * Math.sin(2.0 * Math.PI * 5800.0 * t) * Math.exp(-t * 24.0) * 0.035;
+  }
+  const maxBeatI = Math.floor(duration / (2 * beat));
+  for (let beatI = 1; beatI < maxBeatI; beatI++) {
+    addStereo(bufL, bufR, beatI * (2 * beat), shimmer, 0.35 * Math.sin(beatI));
+  }
+}
+
+// Happy Birthday in F major, with a pickup and eight bars of 3/4.
+function renderBirthday(left, right, style) {
+  const hz = midi => 440 * 2**((midi-69)/12);
+  const beat = 0.73;
+  const notes = [
+    [72,.75],[72,.25],[74,1],[72,1],[77,1],[76,2],
+    [72,.75],[72,.25],[74,1],[72,1],[79,1],[77,2],
+    [72,.75],[72,.25],[84,1],[81,1],[77,1],[76,1],[74,1],
+    [82,.75],[82,.25],[81,1],[77,1],[79,1],[77,3]
+  ];
+  let start = .06;
+  for (const [note, length] of notes) {
+    const voice = style==='birthday' ? bellVoice(hz(note),1.9,.42) : synthLeadVoice(hz(note-12),beat*length,.41);
+    addStereo(left,right,start,voice);
+    start += length*beat;
+  }
+  const chords = [[53,57,60],[48,52,55],[48,52,55],[53,57,60],[53,57,60],[46,50,53],[53,57,60],[53,57,60]];
+  chords.forEach((chord,bar) => {
+    const when = .06 + (1+bar*3)*beat;
+    addStereo(left,right,when,padChord(chord.map(hz),beat*3+.5,.12),.16);
+    addStereo(left,right,when,synthBassVoice(hz(chord[0]-12),.65,.28),-.18);
+    for (let j=1;j<=2;j++) {
+      const pitch = (bar===6 && j===2) ? 55 : chord[j];
+      addStereo(left,right,when+j*beat,bellVoice(hz(pitch+12),1.4,.115),j===1?-.43:.43);
+    }
+  });
+}
+
+class FestiveAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.gainNode = null;
+    this.sourceNode = null;
+    this.buffers = {};
+    this.currentTheme = "birthday";
+    this.volume = 0.85;
+    this.isMuted = false;
+    this.isPlaying = false;
+    this.playbackStartCtxTime = 0;
+    this.playbackStartPos = 0;
+    this.duration = 20.0;
+  }
+
+  initContext() {
+    if (!this.ctx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        this.ctx = new AudioContextClass({ sampleRate: SAMPLE_RATE });
+        this.gainNode = this.ctx.createGain();
+        this.gainNode.gain.value = this.isMuted ? 0 : this.volume;
+        this.gainNode.connect(this.ctx.destination);
+      }
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  generateThemeBuffer(theme, duration = 20.0, starTime = 11.8) {
+    if (this.buffers[theme]) return this.buffers[theme];
+    this.initContext();
+    if (!this.ctx) return null;
+
+    const totalSamples = Math.max(1, Math.floor(duration * SAMPLE_RATE));
+    const bufL = new Float32Array(totalSamples);
+    const bufR = new Float32Array(totalSamples);
+
+    if (theme === "birthday" || theme === "synth") {
+      renderBirthday(bufL, bufR, theme);
+    } else if (theme === "last_christmas") {
+      renderLastChristmas(bufL, bufR, duration, starTime);
+    } else {
+      renderTraditional(bufL, bufR, duration, starTime);
+    }
+
+    const [wetL, wetR] = applyReverb(bufL, bufR);
+
+    const fadeSamples = Math.min(totalSamples, Math.floor(0.85 * SAMPLE_RATE));
+    for (let i = 0; i < fadeSamples; i++) {
+      const idx = totalSamples - fadeSamples + i;
+      const factor = 1.0 - (i / fadeSamples);
+      wetL[idx] *= factor;
+      wetR[idx] *= factor;
+    }
+
+    let peak = 0.0;
+    for (let i = 0; i < totalSamples; i++) {
+      const al = Math.abs(wetL[i]);
+      const ar = Math.abs(wetR[i]);
+      if (al > peak) peak = al;
+      if (ar > peak) peak = ar;
+    }
+
+    const scale = (peak > 0) ? (0.88 / Math.max(peak, 1.0)) : 1.0;
+    const audioBuf = this.ctx.createBuffer(2, totalSamples, SAMPLE_RATE);
+    const chanL = audioBuf.getChannelData(0);
+    const chanR = audioBuf.getChannelData(1);
+
+    for (let i = 0; i < totalSamples; i++) {
+      chanL[i] = Math.tanh(wetL[i] * scale);
+      chanR[i] = Math.tanh(wetR[i] * scale);
+    }
+
+    this.buffers[theme] = audioBuf;
+    return audioBuf;
+  }
+
+  playAt(posSeconds = 0.0) {
+    this.initContext();
+    if (!this.ctx) return;
+    this.stop();
+
+    const buf = this.buffers[this.currentTheme] || this.generateThemeBuffer(this.currentTheme, this.duration);
+    if (!buf) return;
+
+    const safePos = Math.max(0.0, posSeconds % this.duration);
+    this.sourceNode = this.ctx.createBufferSource();
+    this.sourceNode.buffer = buf;
+    this.sourceNode.loop = this.currentTheme === "custom";
+    this.sourceNode.connect(this.gainNode);
+
+    const now = this.ctx.currentTime;
+    this.playbackStartCtxTime = now;
+    this.playbackStartPos = safePos;
+    this.isPlaying = true;
+
+    try {
+      this.sourceNode.start(now, safePos);
+    } catch (e) {
+      console.warn("Audio play failed:", e);
+    }
+  }
+
+  stop() {
+    if (this.sourceNode) {
+      try {
+        this.sourceNode.stop();
+        this.sourceNode.disconnect();
+      } catch (e) {}
+      this.sourceNode = null;
+    }
+    this.isPlaying = false;
+  }
+
+  pause() {
+    this.stop();
+  }
+
+  setVolume(vol) {
+    this.volume = Math.max(0.0, Math.min(vol, 1.0));
+    if (this.gainNode) {
+      this.gainNode.gain.setValueAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime);
+    }
+  }
+
+  setMuted(muted) {
+    this.isMuted = muted;
+    if (this.gainNode) {
+      this.gainNode.gain.setValueAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime);
+    }
+  }
+
+  setTheme(theme) {
+    if (theme !== this.currentTheme) {
+      this.currentTheme = theme;
+      this.duration = this.buffers[theme]?.duration || DURATION;
+      if (this.isPlaying) {
+        const curPos = this.getCurrentPosition();
+        this.playAt(curPos);
+      }
+    }
+  }
+
+  loadCustomAudio(file, onLoaded) {
+    this.initContext();
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const arrayBuf = e.target.result;
+        const decoded = await this.ctx.decodeAudioData(arrayBuf);
+        this.buffers["custom"] = decoded;
+        this.currentTheme = "custom";
+        this.duration = decoded.duration;
+        if (onLoaded) onLoaded(decoded.duration);
+      } catch (err) {
+        alert("Could not decode audio file: " + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  getCurrentPosition() {
+    if (!this.isPlaying || !this.ctx) return this.playbackStartPos;
+    return this.playbackStartPos + (this.ctx.currentTime - this.playbackStartCtxTime);
+  }
+}
+
+// ============================================================================
+// 2. 3D ASCII Birthday Cake Simulation Engine
+// ============================================================================
+
+const TAU = 2.0 * Math.PI;
+
+const DURATION = 20.0;
+const T_GROW = [0.7, 5.6];
+const T_GARLAND = [6.4, 8.6];
+const T_BALLS = [7.4, 9.5];
+const T_LIGHTS = [8.3, 11.3];
+const T_GIFTS = [10.0, 11.5];
+const T_FLAME = 11.8;
+const T_MSG = 13.0;
+
+const GROUND = -1.12;
+const Y1 = 0.81;
+const ROT_SPEED = TAU / DURATION; // One complete revolution per track.
+
+const SPONGE = 0, ICING = 1, WAX = 2, PLATE = 3, TINSEL = 4, BALL = 5, LIGHT = 6, GIFT = 7, RIBBON = 8, FLAME = 9;
+
+const WHITE = [1.00, 1.00, 1.00];
+const GOLD = [1.00, 0.84, 0.28];
+const RED = [0.96, 0.20, 0.24];
+const WARM = [1.00, 0.88, 0.50];
+const GREEN_BOX = [0.18, 0.78, 0.34];
+const BLUE_BOX = [0.22, 0.48, 0.98];
+const SILVER = [0.86, 0.90, 0.98];
+
+const RAMP = " .,:;-~=+*^oxv%&#W@";
+
+const COLS = 100;
+const ROWS = 84;
+const CW = 9;
+const CH = 14;
+const DEFAULT_AUTHOR = "@cfs.ascii";
+const DEFAULT_MESSAGE = "H A P P Y   B I R T H D A Y";
+
+class PRNG {
+  constructor(seed = 7) {
+    this.s = seed >>> 0;
+  }
+  next() {
+    let t = this.s += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  uniform(min, max) {
+    return min + (max - min) * this.next();
+  }
+  normal(mean = 0, std = 1) {
+    let u = 1 - this.next();
+    let v = this.next();
+    let z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    return z * std + mean;
+  }
+  integers(min, max) {
+    return Math.floor(this.uniform(min, max));
+  }
+  choice(arr, probs = null) {
+    if (!probs) {
+      return arr[Math.floor(this.next() * arr.length)];
+    }
+    const r = this.next();
+    let cum = 0;
+    for (let i = 0; i < arr.length; i++) {
+      cum += probs[i];
+      if (r <= cum || i === arr.length - 1) return arr[i];
+    }
+    return arr[arr.length - 1];
+  }
+}
+
+function unit(v) {
+  const norm = Math.hypot(v[0], v[1], v[2]);
+  const inv = norm > 1e-8 ? 1.0 / norm : 1.0;
+  return [v[0] * inv, v[1] * inv, v[2] * inv];
+}
+
+function smooth(x) {
+  const t = Math.min(Math.max(x, 0.0), 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
+function fibSphere(n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const idx = i + 0.5;
+    const z = 1.0 - 2.0 * idx / n;
+    const r = Math.sqrt(Math.max(1.0 - z * z, 0.0));
+    const phi = idx * 2.39996323;
+    pts.push([Math.cos(phi) * r, z, Math.sin(phi) * r]);
+  }
+  return pts;
+}
+
+function growTime(y) {
+  const u = Math.min(Math.max((y - GROUND) / (Y1 - GROUND), 0.0), 1.0);
+  return T_GROW[0] + (T_GROW[1] - T_GROW[0]) * u;
+}
+
+function projectPoint(x0, y0, z0, rot, cols, rows, aspect) {
+  const ca = Math.cos(rot), sa = Math.sin(rot);
+  const x = x0 * ca - z0 * sa;
+  const y = y0 - 0.04;
+  const z = x0 * sa + z0 * ca;
+
+  const pitch = -0.285;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const yp = y * cp - z * sp;
+  const zp = y * sp + z * cp + 6.8;
+
+  const scale = 3.82 / Math.max(zp, 0.25);
+  const sx = cols * 0.5 + x * scale * (rows * 0.40) / aspect;
+  const sy = rows * 0.405 - yp * scale * (rows * 0.40);
+  return [sx, sy, zp];
+}
+
+class SceneBuilder {
+  constructor() {
+    this.pos = [];
+    this.nrm = [];
+    this.col = [];
+    this.kind = [];
+    this.t0 = [];
+    this.base = [];
+    this.centre = [];
+    this.phase = [];
+    this.pop = [];
+  }
+
+  add(pos, nrm, col, kind, t0, base = 1.0, centre = null, phase = 0.0, pop = false) {
+    this.pos.push(pos[0], pos[1], pos[2]);
+    const uNrm = unit(nrm);
+    this.nrm.push(uNrm[0], uNrm[1], uNrm[2]);
+    this.col.push(col[0], col[1], col[2]);
+    this.kind.push(kind);
+    this.t0.push(t0);
+    this.base.push(base);
+    const cen = centre ? centre : pos;
+    this.centre.push(cen[0], cen[1], cen[2]);
+    this.phase.push(phase);
+    this.pop.push(pop ? 1 : 0);
+  }
+
+  compile() {
+    const count = this.kind.length;
+    return {
+      count,
+      pos: new Float32Array(this.pos),
+      nrm: new Float32Array(this.nrm),
+      col: new Float32Array(this.col),
+      kind: new Int32Array(this.kind),
+      t0: new Float32Array(this.t0),
+      base: new Float32Array(this.base),
+      centre: new Float32Array(this.centre),
+      phase: new Float32Array(this.phase),
+      pop: new Uint8Array(this.pop),
+    };
+  }
+}
+
+// Each tier, decoration, candle and gift shares the same world origin.
+// Radii are in world units. No part of the cake is drawn in screen space.
+const TIERS = [
+  { r: 1.13, bottom: -1.02, top: -0.38, count: 12, color: [1.00, 0.25, 0.48] },
+  { r: 0.83, bottom: -0.38, top:  0.23, count: 9, color: [0.79, 0.44, 1.00] },
+  { r: 0.53, bottom:  0.23, top:  0.81, count:  7, color: [1.00, 0.43, 0.61] }
+];
+const CREAM = [1.00, 0.91, 0.75];
+const CANDLES = [
+  { angle: -TAU / 12, height: 0.40, color: [0.18, 0.96, 0.94] },
+  { angle: TAU / 4, height: 0.51, color: [1.00, 0.23, 0.41] },
+  { angle: 7 * TAU / 12, height: 0.42, color: [0.56, 0.52, 1.00] }
+];
+
+function buildScene() {
+  const rng = new PRNG(7);
+  const q = new SceneBuilder();
+  const bead = fibSphere(32);
+  const fruit = fibSphere(128);
+  const radial = (a, r, y) => [r * Math.cos(a), y, r * Math.sin(a)];
+
+  function ellipsoid(pts, c, rx, ry, rz, color, kind, start, phase = 0) {
+    for (const p of pts) {
+      const pos = [c[0] + rx * p[0], c[1] + ry * p[1], c[2] + rz * p[2]];
+      q.add(pos, [p[0] / rx, p[1] / ry, p[2] / rz], color, kind, start, 1, c, phase, true);
+    }
+  }
+
+  // Turned platter with a raised gold rim.
+  for (let i = 0; i < 520; i++) {
+    const a = TAU * i / 520;
+    for (let j = 0; j < 10; j++) {
+      const r = 1.24 - Math.max(0, j - 4) * 0.024;
+      const y = GROUND + 0.02 + Math.min(j, 4) * 0.02;
+      q.add(radial(a, r, y), radial(a, 1, j < 4 ? 0.2 : 1),
+            j === 3 ? GOLD : [0.56, 0.72, 1], PLATE, 0.25 + j * 0.05);
+    }
+  }
+
+  // Three cylindrical sponges. Small changes in the normal and albedo
+  // keep the ASCII texture attached to the cake while it turns.
+  for (const [level, tier] of TIERS.entries()) {
+    const { r, bottom, top, count, color } = tier;
+    const segments = Math.ceil(TAU * r / 0.014);
+    const inner = TIERS[level + 1]?.r || 0;
+    for (let i = 0; i < segments; i++) {
+      const a = TAU * i / segments;
+      const wave = (1 + Math.cos(count * a)) * 0.5;
+      const drip = 0.07 + 0.09 * wave + 0.07 * Math.pow(wave, 8);
+      const layers = Math.ceil((top - bottom) / 0.014);
+      for (let j = 0; j <= layers; j++) {
+        const y = bottom + (top - bottom) * j / layers;
+        const icing = top - y < drip;
+        const groove = Math.sin(a * count * 4);
+        const radius = r + 0.008 * groove + (icing ? 0.024 : 0);
+        const normal = radial(a + groove * 0.12, 1, rng.uniform(-0.105, 0.22));
+        const tint = icing ? CREAM : color;
+        const shade = top - y < drip + 0.045 && !icing ? 0.64 : rng.uniform(0.89, 1.07);
+        q.add(radial(a, radius, y), normal, tint, icing ? ICING : SPONGE,
+              growTime(y) + rng.next() * 0.28, shade);
+      }
+      // Only the exposed annulus needs to be sampled.
+      for (let radius = r; radius >= inner; radius -= 0.019) {
+        q.add(radial(a, radius, top), [0, 1, 0], CREAM, ICING,
+              growTime(top) + rng.next() * 0.27, rng.uniform(0.82, 1.06));
+      }
+
+      // Swags of gold icing run around the full circumference.
+      const u = (level + i / segments) / TIERS.length;
+      const y = bottom + 0.145 + 0.119 * wave;
+      q.add(radial(a, r + 0.031, y), radial(a, 1, 0.25), GOLD, TINSEL,
+            T_GARLAND[0] + u * (T_GARLAND[1] - T_GARLAND[0]), 1, null, a * count);
+    }
+
+    // Piped cream, strawberries and mint leaves around each tier.
+    for (let i = 0; i < count * 3; i++) {
+      const a = TAU * i / (count * 3);
+      const start = T_GARLAND[0] + (level + i / (count * 3)) * 0.69;
+      ellipsoid(bead, radial(a, r, bottom + 0.035), 0.081, 0.046, 0.081, CREAM, ICING, start);
+      if (i % 3 === 0) {
+        const berry = radial(a, r - 0.07, top + 0.068);
+        const pop = rng.uniform(...T_BALLS);
+        ellipsoid(fruit, berry, 0.083, 0.105, 0.083, [1, 0.10, 0.21], BALL, pop);
+        ellipsoid(bead, [berry[0], berry[1] + 0.1, berry[2]], 0.065, 0.034, 0.055,
+                  [0.24, 1, 0.52], BALL, pop + 0.09);
+      } else {
+        ellipsoid(bead, radial(a, r - 0.053, top + 0.042), 0.068, 0.068, 0.068, CREAM, ICING, start);
+      }
+      const c = radial(a, r + 0.043, bottom + 0.145 + 0.0595 * (1 + Math.cos(a * count)));
+      const tint = i % 3 === 0 ? WARM : (i % 2 ? [0.31, 1, 0.94] : [1, 0.57, 0.76]);
+      ellipsoid(bead, c, 0.031, 0.032, 0.031, tint, LIGHT, rng.uniform(...T_LIGHTS), a * 5);
+    }
+  }
+
+  // Striped candles and their flames rotate with the frosting.
+  for (const [i, candle] of CANDLES.entries()) {
+    const [x, y, z] = radial(candle.angle, 0.315, Y1);
+    const h = candle.height;
+    for (let j = 0; j <= 44; j++) {
+      const u = j / 44;
+      for (let k = 0; k < 26; k++) {
+        const a = TAU * k / 26;
+        const color = Math.cos(TAU * u * 3 + a) > 0.3 ? WHITE : candle.color;
+        q.add([x + 0.048 * Math.cos(a), y + h * u, z + 0.048 * Math.sin(a)],
+              radial(a, 1, 0.22), color, WAX, 5.65 + i * 0.18 + u * 0.82);
+      }
+    }
+    q.add([x, y + h + 0.03, z], [0, 1, 0], WARM, WAX, 6.85);
+    const base = [x, y + h + 0.05, z];
+    for (let j = 0; j < 160; j++) {
+      const u = j / 159;
+      const a = j * 2.399963;
+      const radius = 0.061 * Math.sqrt(1 - Math.pow(2 * u - 1, 2)) * (1.21 - u);
+      const pos = [x + radius * Math.cos(a), base[1] + 0.173 * u, z + radius * Math.sin(a)];
+      q.add(pos, [0, 1, 0], [1, 0.56 + 0.4 * u, 0.09], FLAME,
+            T_FLAME + i * 0.09, 1, base, i * 2.3, true);
+    }
+  }
+
+  const gifts = [
+    [0.3, 0.96, 0.25, 0.20, 0.24, 0.4, RED, GOLD],
+    [1.4, 1.02, 0.23, 0.23, 0.22, 0.9, BLUE_BOX, SILVER],
+    [2.5, 0.95, 0.28, 0.16, 0.22, 1.0, GOLD, RED],
+    [3.6, 1.00, 0.22, 0.22, 0.22, 0.3, RED, WHITE],
+    [4.6, 0.95, 0.25, 0.19, 0.25, 0.1, GREEN_BOX, RED],
+    [5.5, 1.02, 0.22, 0.20, 0.21, 0.7, BLUE_BOX, GOLD],
+  ];
+  const loop = fibSphere(64);
+
+  for (let gIdx = 0; gIdx < gifts.length; gIdx++) {
+    const [a, dist, w, h, d, rot, body, rib] = gifts[gIdx];
+    const areas = [w * d, h * d, h * d, h * w, h * w];
+    const totalArea = areas.reduce((acc, x) => acc + x, 0);
+    const m = Math.floor(2600 * totalArea);
+    const tGift = T_GIFTS[0] + (gIdx / gifts.length) * (T_GIFTS[1] - T_GIFTS[0]);
+
+    const ca = Math.cos(rot), sa = Math.sin(rot);
+    const center = [Math.cos(a) * (dist + 0.47), GROUND, Math.sin(a) * (dist + 0.47)];
+    const normals = [
+      [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
+    ];
+
+    for (let j = 0; j < m; j++) {
+      const face = rng.choice([0, 1, 2, 3, 4], areas.map(x => x / totalArea));
+      const fa = rng.next() - 0.5;
+      const fb = rng.next() - 0.5;
+
+      let lx = fa * w;
+      if (face === 1) lx = w / 2;
+      else if (face === 2) lx = -w / 2;
+
+      let ly = (face === 0) ? h : (fb + 0.5) * h;
+
+      let lz = fb * d;
+      if (face <= 2 && face !== 0) lz = fa * d;
+      else if (face === 3) lz = d / 2;
+      else if (face === 4) lz = -d / 2;
+
+      const onX = Math.abs(lx) < 0.024;
+      const onZ = Math.abs(lz) < 0.024;
+      let isRibbon = onX;
+      if (face === 0) isRibbon = onX || onZ;
+      else if (face <= 2) isRibbon = onZ;
+
+      const n = normals[face];
+      const wx = lx * ca - lz * sa + center[0];
+      const wy = ly + center[1];
+      const wz = lx * sa + lz * ca + center[2];
+
+      const nx = n[0] * ca - n[2] * sa;
+      const ny = n[1];
+      const nz = n[0] * sa + n[2] * ca;
+
+      q.add(
+        [wx, wy, wz],
+        [nx, ny, nz],
+        isRibbon ? rib : body,
+        isRibbon ? RIBBON : GIFT,
+        tGift,
+        1.0,
+        [center[0], center[1] + h * 0.5, center[2]],
+        0.0,
+        true
+      );
+    }
+
+    for (let ba of [0.0, Math.PI * 0.5]) {
+      const bowOff = [
+        Math.cos(ba + rot) * 0.035,
+        h + 0.03,
+        Math.sin(ba + rot) * 0.035
+      ];
+      const cenBow = [center[0] + bowOff[0], center[1] + bowOff[1], center[2] + bowOff[2]];
+
+      for (let pt of loop) {
+        const bx = pt[0] * 0.045;
+        const by = pt[1] * 0.026;
+        const bz = pt[2] * 0.024;
+
+        const cba = Math.cos(ba + rot), sba = Math.sin(ba + rot);
+        const rx = bx * cba - bz * sba;
+        const ry = by;
+        const rz = bx * sba + bz * cba;
+
+        q.add(
+          [cenBow[0] + rx, cenBow[1] + ry, cenBow[2] + rz],
+          pt,
+          rib,
+          RIBBON,
+          tGift + 0.05,
+          1.0,
+          cenBow,
+          0.0,
+          true
+        );
+      }
+    }
+  }
+
+  return q.compile();
+}
+
+class Background {
+  constructor(cols = COLS, rows = ROWS) {
+    const rng = new PRNG(42);
+    this.cols = cols;
+    this.rows = rows;
+    this.horizon = Math.floor(rows * 0.53);
+
+    const nStars = Math.floor(cols * rows * 0.038);
+    this.starR = [];
+    this.starC = [];
+    this.starCh = [];
+    this.starPhase = [];
+    this.starSpeed = [];
+    for (let i = 0; i < nStars; i++) {
+      this.starR.push(rng.integers(0, this.horizon + 4));
+      this.starC.push(rng.integers(0, cols));
+      this.starCh.push(rng.choice(["+", "*", "."], [0.45, 0.30, 0.25]));
+      this.starPhase.push(rng.next() * TAU);
+      this.starSpeed.push(rng.uniform(1.2, 3.2));
+    }
+
+    const nSnow = 115;
+    this.snowX0 = [];
+    this.snowY0 = [];
+    this.snowVy = [];
+    this.snowVx = [];
+    this.snowPhase = [];
+    this.snowCh = [];
+    for (let i = 0; i < nSnow; i++) {
+      this.snowX0.push(rng.uniform(0.0, cols));
+      this.snowY0.push(rng.uniform(0.0, rows));
+      this.snowVy.push(rng.uniform(2.2, 5.4));
+      this.snowVx.push(rng.uniform(-0.8, 0.8));
+      this.snowPhase.push(rng.next() * TAU);
+      this.snowCh.push(rng.choice(["+", "*", "."], [0.35, 0.45, 0.20]));
+    }
+
+    this.groundPts = [];
+    const gxCount = 130;
+    const gzCount = 110;
+    for (let i = 0; i < gxCount; i++) {
+      const gx = -4.2 + (8.4 * i) / (gxCount - 1);
+      for (let j = 0; j < gzCount; j++) {
+        const gz = -2.6 + (8.0 * j) / (gzCount - 1);
+        const jx = rng.uniform(-0.025, 0.025);
+        const jz = rng.uniform(-0.025, 0.025);
+        this.groundPts.push(gx + jx, GROUND, gz + jz);
+      }
+    }
+  }
+
+  paint(charGrid, colGrid, t, rot, aspect = CW / CH) {
+    const nGround = this.groundPts.length / 3;
+    const rotGround = rot * 0.35;
+    for (let i = 0; i < nGround; i++) {
+      const idx = i * 3;
+      const [gx, gy, gz] = projectPoint(
+        this.groundPts[idx],
+        this.groundPts[idx + 1],
+        this.groundPts[idx + 2],
+        rotGround,
+        this.cols,
+        this.rows,
+        aspect
+      );
+      const ix = Math.round(gx);
+      const iy = Math.round(gy);
+      if (iy >= this.horizon && iy < this.rows && ix >= 0 && ix < this.cols && gz > 0.6) {
+        const depthFade = Math.min(Math.max(1.30 - gz / 8.5, 0.16), 0.62);
+        const cell = iy * this.cols + ix;
+        charGrid[cell] = (depthFade > 0.40) ? "-".charCodeAt(0) : ".".charCodeAt(0);
+        colGrid[cell * 3 + 0] = 0.55 * depthFade;
+        colGrid[cell * 3 + 1] = 0.62 * depthFade;
+        colGrid[cell * 3 + 2] = 0.78 * depthFade;
+      }
+    }
+
+    for (let i = 0; i < this.starR.length; i++) {
+      const r = this.starR[i];
+      const c = this.starC[i];
+      if (r < this.horizon && !(r < 4 && c >= this.cols - 16)) {
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * this.starSpeed[i] + this.starPhase[i]));
+        const cell = r * this.cols + c;
+        charGrid[cell] = this.starCh[i].charCodeAt(0);
+        colGrid[cell * 3 + 0] = 0.78 * tw;
+        colGrid[cell * 3 + 1] = 0.85 * tw;
+        colGrid[cell * 3 + 2] = 0.98 * tw;
+      }
+    }
+
+    for (let i = 0; i < this.snowX0.length; i++) {
+      let sx = Math.round((this.snowX0[i] + this.snowVx[i] * t + 0.8 * Math.sin(t * 1.1 + this.snowPhase[i])) % this.cols);
+      let sy = Math.round((this.snowY0[i] + this.snowVy[i] * t) % this.rows);
+      if (sx < 0) sx += this.cols;
+      if (sy < 0) sy += this.rows;
+      sx = Math.min(Math.max(sx, 0), this.cols - 1);
+      sy = Math.min(Math.max(sy, 0), this.rows - 1);
+
+      if (!(sy < 4 && sx >= this.cols - 16)) {
+        const fade = 0.60 + 0.40 * Math.sin(t * 2.5 + this.snowPhase[i]);
+        const cell = sy * this.cols + sx;
+        charGrid[cell] = this.snowCh[i].charCodeAt(0);
+        colGrid[cell * 3 + 0] = 0.86 * fade;
+        colGrid[cell * 3 + 1] = 0.92 * fade;
+        colGrid[cell * 3 + 2] = 1.00 * fade;
+      }
+    }
+  }
+}
+
+function stepFrame(scene, bg, t, cols = COLS, rows = ROWS, aspect = CW / CH, message = DEFAULT_MESSAGE) {
+  const numCells = cols * rows;
+  const charGrid = new Uint32Array(numCells);
+  const colGrid = new Float32Array(numCells * 3);
+  const depthBuffer = new Float32Array(numCells);
+  depthBuffer.fill(999999.0);
+
+  const rot = t * ROT_SPEED;
+  bg.paint(charGrid, colGrid, t, rot, aspect);
+
+  const ca = Math.cos(rot), sa = Math.sin(rot);
+  const lightDir = [0.42, 0.56, -0.71];
+
+  let activeLights = 0;
+
+  for (let i = 0; i < scene.count; i++) {
+    const t0 = scene.t0[i];
+    if (t < t0) continue;
+
+    let px = scene.pos[i * 3 + 0];
+    let py = scene.pos[i * 3 + 1];
+    let pz = scene.pos[i * 3 + 2];
+    const kind = scene.kind[i];
+    const age = t - t0;
+
+    if (scene.pop[i] === 1) {
+      const sPop = smooth(age / 0.35);
+      const cx = scene.centre[i * 3 + 0];
+      const cy = scene.centre[i * 3 + 1];
+      const cz = scene.centre[i * 3 + 2];
+      px = cx + (px - cx) * sPop;
+      py = cy + (py - cy) * sPop;
+      pz = cz + (pz - cz) * sPop;
+    }
+
+    if (kind === FLAME) {
+      const height = py - scene.centre[i * 3 + 1];
+      px += height * 0.22 * Math.sin(9 * t + scene.phase[i]);
+      py += height * 0.15 * Math.cos(13 * t + scene.phase[i]);
+    }
+
+    const [sx, sy, zp] = projectPoint(px, py, pz, rot, cols, rows, aspect);
+    const ix = Math.round(sx);
+    const iy = Math.round(sy);
+
+    if (ix < 0 || ix >= cols || iy < 0 || iy >= rows || zp <= 0.5) continue;
+
+    const cell = iy * cols + ix;
+    if (zp >= depthBuffer[cell]) continue;
+
+    depthBuffer[cell] = zp;
+
+    const nx0 = scene.nrm[i * 3 + 0];
+    const ny0 = scene.nrm[i * 3 + 1];
+    const nz0 = scene.nrm[i * 3 + 2];
+    const nx = nx0 * ca - nz0 * sa;
+    const ny = ny0;
+    const nz = nx0 * sa + nz0 * ca;
+
+    const ndotl = Math.max(0.0, Math.min(nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2], 1.0));
+    const base = scene.base[i];
+    const phase = scene.phase[i];
+
+    let lum = base * (0.28 + 0.72 * ndotl);
+    if (kind === SPONGE) lum = base * (0.46 + 0.57 * ndotl);
+    else if (kind === ICING) lum = base * (0.57 + 0.41 * ndotl);
+    else if (kind === PLATE) lum = 0.45 + 0.48 * ndotl;
+    else if (kind === WAX) lum = 0.66 + 0.35 * ndotl;
+    else if (kind === FLAME) {
+      lum = 1.16 + 0.1 * Math.sin(10 * t + phase);
+    }
+    else if (kind === TINSEL) lum = 0.65 + 0.35 * Math.sin(t * 4.5 + phase) * 0.5 + 0.35 * ndotl;
+    else if (kind === BALL) lum = 0.38 + 0.62 * Math.pow(ndotl, 1.3);
+    else if (kind === GIFT) lum = 0.42 + 0.58 * ndotl;
+    else if (kind === RIBBON) lum = 0.62 + 0.38 * ndotl;
+    else if (kind === LIGHT) {
+      const twinkle = 0.55 + 0.45 * Math.sin(t * 6.0 + phase);
+      lum = 0.55 + 0.65 * twinkle;
+      activeLights++;
+    }
+
+    let r = scene.col[i * 3 + 0];
+    let g = scene.col[i * 3 + 1];
+    let b = scene.col[i * 3 + 2];
+
+    if (kind === FLAME) {
+      const flash = Math.max(0, 1 - age / 0.65);
+      b += 0.86 * flash;
+      g += 0.35 * flash;
+    }
+    if (kind === SPONGE || kind === ICING || kind === PLATE) {
+      const flashW = Math.max(0.0, Math.min(1.0 - age / 0.38, 1.0));
+      r = r * (1.0 - 0.85 * flashW) + WHITE[0] * (0.85 * flashW);
+      g = g * (1.0 - 0.85 * flashW) + WHITE[1] * (0.85 * flashW);
+      b = b * (1.0 - 0.85 * flashW) + WHITE[2] * (0.85 * flashW);
+      lum = Math.max(lum, 1.05 * flashW);
+    }
+
+    const wLum = Math.min(Math.max(lum, 0.0), 1.0);
+    const lumFactor = Math.min(Math.max(lum, 0.12), 1.2);
+    const wr = Math.min(Math.max(r * lumFactor, 0.0), 1.0);
+    const wg = Math.min(Math.max(g * lumFactor, 0.0), 1.0);
+    const wb = Math.min(Math.max(b * lumFactor, 0.0), 1.0);
+
+    const rampIdx = Math.min(Math.max(Math.floor(wLum * (RAMP.length - 1)), 1), RAMP.length - 1);
+    let ch = RAMP.charCodeAt(rampIdx);
+
+    if (kind === FLAME) ch = (py - scene.centre[i * 3 + 1] > 0.095 ? "*" : "@").charCodeAt(0);
+    else if (kind === LIGHT) ch = "@".charCodeAt(0);
+    else if (kind === GIFT) ch = (wLum > 0.65) ? "#".charCodeAt(0) : "%".charCodeAt(0);
+    else if (kind === RIBBON) ch = "@".charCodeAt(0);
+
+    charGrid[cell] = ch;
+    colGrid[cell * 3 + 0] = wr;
+    colGrid[cell * 3 + 1] = wg;
+    colGrid[cell * 3 + 2] = wb;
+  }
+
+  if (t > T_MSG && message) {
+    const msgRow = rows - 9;
+    const letters = Array.from(message.normalize("NFC")).slice(0, cols - 4);
+    const x0 = Math.max(0, Math.floor((cols - letters.length) / 2));
+    const shown = Math.min(letters.length, Math.floor((t - T_MSG) * 10.0));
+
+    const clearStart = Math.max(x0 - 3, 0);
+    const clearEnd = Math.min(cols, x0 + shown + 3);
+    for (let dr = -1; dr <= 1; dr++) {
+      const r = msgRow + dr;
+      if (r >= 0 && r < rows) {
+        for (let c = clearStart; c < clearEnd; c++) {
+          const cell = r * cols + c;
+          charGrid[cell] = 0;
+          colGrid[cell * 3 + 0] = 0;
+          colGrid[cell * 3 + 1] = 0;
+          colGrid[cell * 3 + 2] = 0;
+        }
+      }
+    }
+
+    const festivePalette = [RED, GOLD, GREEN_BOX];
+    for (let i = 0; i < shown; i++) {
+      const ch = letters[i];
+      if (ch !== " ") {
+        const tint = festivePalette[(Math.floor(i / 2) + Math.floor(t * 1.5)) % 3];
+        const lum = Math.min(Math.max(0.85 + 0.25 * Math.sin(t * 5.0 + i), 0.0), 1.0);
+        const cell = msgRow * cols + (x0 + i);
+        charGrid[cell] = ch.codePointAt(0);
+        colGrid[cell * 3 + 0] = tint[0] * lum;
+        colGrid[cell * 3 + 1] = tint[1] * lum;
+        colGrid[cell * 3 + 2] = tint[2] * lum;
+      }
+    }
+  }
+
+  let letterCount = 0;
+  for (let i = 0; i < numCells; i++) {
+    if (charGrid[i] > 0) letterCount++;
+  }
+
+  return {
+    charGrid,
+    colGrid,
+    info: {
+      rotationDeg: ((rot * 180.0 / Math.PI) % 360.0 + 360.0) % 360.0,
+      lights: Math.floor(activeLights / 16),
+      letters: letterCount
+    }
+  };
+}
+
+// ============================================================================
+// 3. Fast Glyph & Multi-Scale Bloom Canvas Renderer
+// ============================================================================
+
+class AsciiCakeRenderer {
+  constructor(canvas, options = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d", { alpha: false });
+
+    this.cols = options.cols || COLS;
+    this.rows = options.rows || ROWS;
+    this.cw = options.cw || CW;
+    this.ch = options.ch || CH;
+    this.fontPx = options.fontPx || 15;
+    this.author = options.author || DEFAULT_AUTHOR;
+    this.showHint = options.showHint !== undefined ? options.showHint : true;
+
+    this.w = this.cols * this.cw;
+    this.h = this.rows * this.ch;
+
+    this.canvas.width = this.w;
+    this.canvas.height = this.h;
+
+    this.rawCanvas = document.createElement("canvas");
+    this.rawCanvas.width = this.w;
+    this.rawCanvas.height = this.h;
+    this.rawCtx = this.rawCanvas.getContext("2d", { alpha: false });
+
+    this.monoFont = `${this.fontPx}px Consolas, Menlo, Monaco, "Courier New", monospace`;
+    this.hudFont = `14px Consolas, Menlo, Monaco, "Courier New", monospace`;
+    this.rawCtx.font = this.monoFont;
+    this.rawCtx.textAlign = "center";
+    this.rawCtx.textBaseline = "middle";
+
+    this.enableBloom = true;
+  }
+
+  render(charGrid, colGrid, t, info) {
+    const rawCtx = this.rawCtx;
+    const w = this.w;
+    const h = this.h;
+
+    rawCtx.fillStyle = "rgb(5, 8, 15)";
+    rawCtx.fillRect(0, 0, w, h);
+
+    rawCtx.font = this.monoFont;
+    rawCtx.textAlign = "center";
+    rawCtx.textBaseline = "middle";
+
+    const cw = this.cw;
+    const ch = this.ch;
+    const halfCw = cw * 0.5;
+    const halfCh = ch * 0.5;
+
+    const numCells = this.cols * this.rows;
+    for (let cell = 0; cell < numCells; cell++) {
+      const code = charGrid[cell];
+      if (code >= 32) {
+        const r = Math.floor(cell / this.cols);
+        const c = cell % this.cols;
+
+        const red = Math.round(colGrid[cell * 3 + 0] * 255);
+        const grn = Math.round(colGrid[cell * 3 + 1] * 255);
+        const blu = Math.round(colGrid[cell * 3 + 2] * 255);
+
+        rawCtx.fillStyle = `rgb(${red},${grn},${blu})`;
+        rawCtx.fillText(String.fromCodePoint(code), c * cw + halfCw, r * ch + halfCh);
+      }
+    }
+
+    const ctx = this.ctx;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(this.rawCanvas, 0, 0);
+
+    if (this.enableBloom) {
+      ctx.globalCompositeOperation = "lighter";
+
+      ctx.filter = "blur(5px)";
+      ctx.globalAlpha = 0.50;
+      ctx.drawImage(this.rawCanvas, 0, 0);
+
+      ctx.filter = "blur(14px)";
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(this.rawCanvas, 0, 0);
+
+      ctx.filter = "none";
+      ctx.globalAlpha = 1.0;
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    this.drawHud(ctx, t, info);
+  }
+
+  drawHud(ctx, t, info) {
+    const padX = Math.max(16, this.cw * 2.0);
+    const padY = Math.max(16, this.ch * 1.2);
+
+    ctx.font = this.hudFont;
+    ctx.textBaseline = "top";
+
+    const timerText = `t ${t.toFixed(2).padStart(5, "0")}s`;
+    ctx.textAlign = "right";
+    const tx = this.w - padX;
+    const ty = padY;
+
+    ctx.fillStyle = "rgb(255, 196, 90)";
+    const dotR = 4;
+    const textMetrics = ctx.measureText(timerText);
+    const dotX = tx - textMetrics.width - 12;
+    const dotY = ty + 7;
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillText(timerText, tx, ty);
+
+    const lineH = 19;
+    const by = this.h - padY - lineH * 3;
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "rgb(176, 168, 196)";
+    ctx.fillText(this.author, padX, by);
+
+    ctx.fillStyle = "rgb(96, 104, 122)";
+    const rotStr = `rotation ${info.rotationDeg.toFixed(2).padStart(6, "0")}°`;
+    const lightStr = `lights ${String(info.lights).padStart(3, " ")}`;
+    ctx.fillText(`${rotStr}     ${lightStr}`, padX, by + lineH);
+
+    ctx.fillText(`letters ${info.letters.toLocaleString()}`, padX, by + lineH * 2);
+
+    if (this.showHint) {
+      const hint = "Space pause · R restart · S screenshot · ←/→ scrub · Esc quit";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgb(68, 76, 92)";
+      ctx.fillText(hint, this.w - padX, this.h - padY - 6);
+    }
+  }
+
+  downloadScreenshot() {
+    const link = document.createElement("a");
+    link.download = `birthday_cake_${Date.now()}.png`;
+    link.href = this.canvas.toDataURL("image/png");
+    link.click();
+  }
+}
+
+// ============================================================================
+// 4. Synchronized Split-Screen Code Reel Engine
+// ============================================================================
+
+const SYNTAX_COLORS = {
+  keyword: "#f47298",
+  builtin: "#7db9fc",
+  string: "#86e094",
+  number: "#f5b266",
+  comment: "#667186",
+  op: "#a8b2c6",
+  ident: "#e0e8f6",
+  lineNum: "#4a5366",
+  bg: "#080b14",
+  highlightBg: "#141a2c",
+  border: "#1a2030",
+  headerBg: "#0f121d",
+  headerText: "#d6deee",
+  accent: "#ffc45a",
+};
+
+const JS_KEYWORDS = new Set([
+  "const", "let", "if", "else", "for", "of", "class", "function",
+  "new", "return", "true", "false", "null", "continue", "this"
+]);
+
+const JS_BUILTINS = new Set([
+  "Math", "Array", "Float32Array", "Uint32Array", "SceneBuilder", "PRNG", "TAU"
+]);
+
+const ANCHOR_PATTERNS = [
+  [0.0, "// Turned platter"],
+  [0.7, "// Three cylindrical"],
+  [4.3, "// Only the exposed"],
+  [5.7, "// Striped candles"],
+  [6.4, "// Swags of gold"],
+  [7.4, "// Piped cream"],
+  [9.2, "const tint = i % 3"],
+  [10.0, "const gifts ="],
+  [11.8, "if (kind === FLAME)"],
+  [13.0, "if (t > T_MSG"],
+  [16.2, "class AsciiCakeRenderer"],
+  [20.0, "this.drawHud("],
+];
+
+class CodeReelRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.lines = [];
+    this.tokenizedLines = [];
+    this.keyframes = [];
+    this.lineHeight = 22;
+    this.fontSize = 13;
+    this.fps = 60;
+    this.filename = "birthday_cake.js";
+
+    this.initSourceCode();
+  }
+
+  initSourceCode() {
+    const source = [buildScene, projectPoint, stepFrame, AsciiCakeRenderer]
+      .map(fn => fn.toString()).join("\n\n");
+    this.lines = source.split(/\r?\n/);
+    this.tokenizedLines = this.lines.map(line => this.tokenizeLine(line));
+    this.buildKeyframes();
+  }
+
+  tokenizeLine(line) {
+    const tokens = [];
+    let i = 0;
+    while (i < line.length) {
+      if (line.startsWith("//", i)) {
+        tokens.push({ text: line.slice(i), color: SYNTAX_COLORS.comment });
+        break;
+      }
+      if (line[i] === '"' || line[i] === "'") {
+        const quote = line[i];
+        let j = i + 1;
+        while (j < line.length && line[j] !== quote) {
+          if (line[j] === "\\") j++;
+          j++;
+        }
+        j = Math.min(j + 1, line.length);
+        tokens.push({ text: line.slice(i, j), color: SYNTAX_COLORS.string });
+        i = j;
+        continue;
+      }
+      if (/\d/.test(line[i])) {
+        let j = i;
+        while (j < line.length && /[\d.xbeE_]/.test(line[j])) j++;
+        tokens.push({ text: line.slice(i, j), color: SYNTAX_COLORS.number });
+        i = j;
+        continue;
+      }
+      if (/[a-zA-Z_]/.test(line[i])) {
+        let j = i;
+        while (j < line.length && /[a-zA-Z0-9_]/.test(line[j])) j++;
+        const word = line.slice(i, j);
+        let color = SYNTAX_COLORS.ident;
+        if (JS_KEYWORDS.has(word)) color = SYNTAX_COLORS.keyword;
+        else if (JS_BUILTINS.has(word)) color = SYNTAX_COLORS.builtin;
+        tokens.push({ text: word, color });
+        i = j;
+        continue;
+      }
+      let j = i + 1;
+      tokens.push({ text: line.slice(i, j), color: SYNTAX_COLORS.op });
+      i = j;
+    }
+    return tokens;
+  }
+
+  buildKeyframes() {
+    this.keyframes = [];
+    let prevIdx = 0;
+    for (let [t, anchor] of ANCHOR_PATTERNS) {
+      let foundIdx = -1;
+      for (let i = prevIdx; i < this.lines.length; i++) {
+        if (this.lines[i].includes(anchor)) {
+          foundIdx = i;
+          break;
+        }
+      }
+      if (foundIdx === -1) {
+        for (let i = 0; i < this.lines.length; i++) {
+          if (this.lines[i].includes(anchor)) {
+            foundIdx = i;
+            break;
+          }
+        }
+      }
+      const idx = (foundIdx !== -1) ? foundIdx : prevIdx;
+      this.keyframes.push([t, idx]);
+      prevIdx = idx;
+    }
+  }
+
+  interpLine(t) {
+    if (!this.keyframes.length) return 0;
+    if (t <= this.keyframes[0][0]) return this.keyframes[0][1];
+    if (t >= this.keyframes[this.keyframes.length - 1][0]) {
+      return this.keyframes[this.keyframes.length - 1][1];
+    }
+    for (let k = 0; k < this.keyframes.length - 1; k++) {
+      const [t0, l0] = this.keyframes[k];
+      const [t1, l1] = this.keyframes[k + 1];
+      if (t0 <= t && t <= t1) {
+        const u = (t - t0) / Math.max(1e-6, t1 - t0);
+        const s = u * u * (3.0 - 2.0 * u);
+        return l0 + (l1 - l0) * s;
+      }
+    }
+    return 0;
+  }
+
+  render(t, width, height) {
+    this.canvas.width = width;
+    this.canvas.height = height;
+    const ctx = this.ctx;
+
+    ctx.fillStyle = SYNTAX_COLORS.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const hdrH = 36;
+    ctx.fillStyle = SYNTAX_COLORS.headerBg;
+    ctx.fillRect(0, 0, width, hdrH);
+    ctx.strokeStyle = SYNTAX_COLORS.border;
+    ctx.strokeRect(0, 0, width, hdrH);
+
+    ctx.font = `bold 13px Consolas, Menlo, Monaco, monospace`;
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = SYNTAX_COLORS.headerText;
+    ctx.textAlign = "left";
+    ctx.fillText(`📄 ${this.filename}`, 16, hdrH / 2, Math.max(70, width - (width < 340 ? 105 : 172)));
+
+    ctx.fillStyle = SYNTAX_COLORS.accent;
+    ctx.textAlign = "right";
+    const statusText = width < 340 ? "running" : `running · ${this.fps} fps`;
+    ctx.fillText(statusText, width - 16, hdrH / 2);
+    const m = ctx.measureText(statusText);
+    ctx.beginPath();
+    ctx.arc(width - 16 - m.width - 10, hdrH / 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const codeY0 = hdrH;
+    const codeH = height - hdrH;
+    const targetLine = this.interpLine(t);
+    const lineH = width < 420 ? 17 : this.lineHeight;
+
+    const activeOffset = codeH * 0.28;
+    const targetY = targetLine * lineH;
+    const maxScroll = Math.max(0, this.lines.length * lineH - codeH + 100);
+    const scrollY = Math.min(Math.max(targetY - activeOffset, 0), maxScroll);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, codeY0, width, codeH);
+    ctx.clip();
+
+    ctx.font = `${width < 420 ? 11 : this.fontSize}px Consolas, Menlo, Monaco, monospace`;
+    ctx.textBaseline = "middle";
+
+    const startLineIdx = Math.max(0, Math.floor(scrollY / lineH) - 1);
+    const endLineIdx = Math.min(this.lines.length, Math.ceil((scrollY + codeH) / lineH) + 1);
+
+    for (let i = startLineIdx; i < endLineIdx; i++) {
+      const curY = codeY0 + (i * lineH - scrollY);
+
+      if (Math.abs(i - targetLine) < 0.6) {
+        ctx.fillStyle = SYNTAX_COLORS.highlightBg;
+        ctx.fillRect(0, curY, width, lineH);
+      }
+
+      const centerY = curY + lineH / 2;
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = SYNTAX_COLORS.lineNum;
+      ctx.fillText(String(i + 1), 34, centerY);
+
+      ctx.textAlign = "left";
+      let textX = 46;
+      const tokens = this.tokenizedLines[i];
+      if (tokens) {
+        for (let tok of tokens) {
+          ctx.fillStyle = tok.color;
+          ctx.fillText(tok.text, textX, centerY);
+          textX += ctx.measureText(tok.text).width;
+        }
+      }
+    }
+
+    const fadeGradTop = ctx.createLinearGradient(0, codeY0, 0, codeY0 + 24);
+    fadeGradTop.addColorStop(0, SYNTAX_COLORS.bg);
+    fadeGradTop.addColorStop(1, "transparent");
+    ctx.fillStyle = fadeGradTop;
+    ctx.fillRect(0, codeY0, width, 24);
+
+    const fadeGradBottom = ctx.createLinearGradient(0, height - 24, 0, height);
+    fadeGradBottom.addColorStop(0, "transparent");
+    fadeGradBottom.addColorStop(1, SYNTAX_COLORS.bg);
+    ctx.fillStyle = fadeGradBottom;
+    ctx.fillRect(0, height - 24, width, 24);
+
+    ctx.restore();
+  }
+}
+
+// ============================================================================
+// 5. Main Web Application Controller
+// ============================================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cakeCanvas = document.getElementById("cake-canvas");
+  const codeCanvas = document.getElementById("code-canvas");
+  const splitWrapper = document.getElementById("split-wrapper");
+
+  const btnPlay = document.getElementById("btn-play");
+  const btnRestart = document.getElementById("btn-restart");
+  const btnMute = document.getElementById("btn-mute");
+  const volumeSlider = document.getElementById("slider-volume");
+  const timelineSlider = document.getElementById("timeline-slider");
+  const timeDisplay = document.getElementById("time-display");
+  const themeSelect = document.getElementById("theme-select");
+  const customFileInput = document.getElementById("custom-file-input");
+  const btnCustomFile = document.getElementById("btn-custom-file");
+  const messageInput = document.getElementById("message-input");
+  const viewModeSelect = document.getElementById("view-mode-select");
+  const btnScreenshot = document.getElementById("btn-screenshot");
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  const toggleBloom = document.getElementById("toggle-bloom");
+  let preview = true;
+  let previewTime = 0;
+
+  const scene = buildScene();
+  const bg = new Background(COLS, ROWS);
+  const renderer = new AsciiCakeRenderer(cakeCanvas, {
+    cols: COLS,
+    rows: ROWS,
+    cw: CW,
+    ch: CH,
+    fontPx: 15,
+    author: DEFAULT_AUTHOR,
+    showHint: true,
+  });
+
+  const codeReel = new CodeReelRenderer(codeCanvas);
+  const audio = new FestiveAudioEngine();
+
+  let t = 0.0;
+  const duration = DURATION;
+  let isPaused = true;
+  let lastTimestamp = 0;
+  let userMessage = DEFAULT_MESSAGE;
+  let viewMode = "terminal";
+
+  function updateTimeUi() {
+    timelineSlider.value = (t / duration) * 1000;
+    timeDisplay.textContent = `${t.toFixed(2).padStart(5, "0")}s / ${duration.toFixed(2)}s`;
+  }
+
+  function syncMusic() {
+    if (!isPaused) {
+      audio.playAt(t);
+    } else {
+      audio.pause();
+    }
+  }
+
+  function togglePlay() {
+    audio.initContext();
+    if (isPaused) {
+      isPaused = false;
+      btnPlay.innerHTML = "⏸ Pause";
+      if (t >= duration) t = 0.0;
+      audio.playAt(t);
+      preview = false;
+    } else {
+      isPaused = true;
+      btnPlay.innerHTML = "▶ Play";
+      audio.pause();
+    }
+  }
+
+  function restart() {
+    t = 0.0;
+    if (preview || isPaused) { togglePlay(); return; }
+    updateTimeUi();
+    syncMusic();
+  }
+
+  function scrub(delta) {
+    preview = false;
+    t = Math.max(0.0, Math.min(duration, t + delta));
+    updateTimeUi();
+    syncMusic();
+  }
+
+  function loop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min((timestamp - lastTimestamp) / 1000.0, 0.1);
+    lastTimestamp = timestamp;
+
+    if (!isPaused) {
+      t = audio.isPlaying ? audio.getCurrentPosition() : t + dt;
+      if (t >= duration) {
+        t = 0.0;
+        if (!isPaused) audio.playAt(0.0);
+      }
+      updateTimeUi();
+    }
+
+    // A silent preview keeps turning after construction. A click starts
+    // the original 20-second sequence from the beginning with its soundtrack.
+    if (preview) previewTime += dt;
+    const sceneTime = preview ? previewTime : t;
+    const frame = stepFrame(scene, bg, sceneTime, COLS, ROWS, CW / CH, userMessage);
+    renderer.render(frame.charGrid, frame.colGrid, sceneTime, frame.info);
+
+    if (viewMode === "reel") {
+      const codeW = codeCanvas.clientWidth || 792;
+      const codeH = codeCanvas.clientHeight || 500;
+      codeReel.render(Math.min(sceneTime, duration), codeW, codeH);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  btnPlay.addEventListener("click", togglePlay);
+  btnRestart.addEventListener("click", restart);
+
+  timelineSlider.addEventListener("input", (e) => {
+    preview = false;
+    t = (parseFloat(e.target.value) / 1000.0) * duration;
+    updateTimeUi();
+    syncMusic();
+  });
+
+  btnMute.addEventListener("click", () => {
+    const nextMute = !audio.isMuted;
+    audio.setMuted(nextMute);
+    btnMute.innerHTML = nextMute ? "🔇 Unmute" : "🔊 Mute";
+  });
+
+  volumeSlider.addEventListener("input", (e) => {
+    const vol = parseFloat(e.target.value);
+    audio.setVolume(vol);
+    if (audio.isMuted && vol > 0) {
+      audio.setMuted(false);
+      btnMute.innerHTML = "🔊 Mute";
+    }
+  });
+
+  themeSelect.addEventListener("change", (e) => {
+    const theme = e.target.value;
+    if (theme === "custom") {
+      themeSelect.value = audio.currentTheme;
+      customFileInput.click();
+    } else {
+      btnCustomFile.style.display = "none";
+      audio.setTheme(theme);
+    }
+  });
+
+  btnCustomFile.addEventListener("click", () => {
+    customFileInput.click();
+  });
+
+  customFileInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      audio.loadCustomAudio(file, (newDur) => {
+        themeSelect.value = "custom";
+        btnCustomFile.style.display = "flex";
+        btnCustomFile.textContent = `🎵 ${file.name.slice(0, 16)}...`;
+        if (!isPaused) audio.playAt(t);
+      });
+    }
+  });
+
+  messageInput.addEventListener("input", (e) => {
+    userMessage = e.target.value.toUpperCase();
+  });
+
+  viewModeSelect.addEventListener("change", (e) => {
+    viewMode = e.target.value;
+    if (viewMode === "reel") {
+      splitWrapper.classList.add("reel-mode");
+      codeCanvas.style.display = "block";
+    } else {
+      splitWrapper.classList.remove("reel-mode");
+      codeCanvas.style.display = "none";
+    }
+  });
+
+  toggleBloom.addEventListener("change", (e) => {
+    renderer.enableBloom = e.target.checked;
+  });
+
+  btnScreenshot.addEventListener("click", () => {
+    renderer.downloadScreenshot();
+  });
+
+  btnFullscreen.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  cakeCanvas.addEventListener("click", togglePlay);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.code === "KeyR") {
+      e.preventDefault();
+      restart();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      scrub(-1.0);
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      scrub(1.0);
+    } else if (e.code === "KeyS") {
+      e.preventDefault();
+      renderer.downloadScreenshot();
+    } else if (e.code === "KeyM") {
+      e.preventDefault();
+      btnMute.click();
+    } else if (e.code === "Escape" || e.code === "KeyQ") {
+      if (!isPaused) togglePlay();
+    }
+  });
+
+  updateTimeUi();
+  requestAnimationFrame(loop);
+});
+  </script>
+</body>
+</html>
