@@ -117,14 +117,13 @@
   #galaxyControls .chip { padding:0 12px }
 }
 #asciiCake {
-  position:absolute; inset:0; width:100%; height:100%; z-index:2;
+  position:absolute; left:0; right:0; top:20%; height:69%; width:100%; z-index:2;
   pointer-events:none; opacity:0; transition:opacity .55s ease;
 }
 #galaxy.cake-finale #asciiCake { opacity:1 }
 #galaxy.cake-finale #orbit,
 #galaxy.cake-finale #orbitTools,
 #galaxy.cake-finale #constellation { display:none }
-#galaxy.cake-finale #cosmos { opacity:.38 }
 #galaxy.cake-finale #galaxyControls {
   z-index:5; flex-direction:row; width:min(94vw,620px);
   justify-content:center; flex-wrap:wrap; gap:8px;
@@ -132,9 +131,10 @@
 #replayCake,#islandBack { height:42px; padding:0 16px; color:var(--ink) }
 #galaxy.cake-finale #orbitBack { display:inline-flex; margin:0 }
 @media (orientation:portrait) {
-  #galaxy.cake-finale #asciiCake { height:82%; top:5%; }
+  #galaxy.cake-finale #asciiCake { height:68%; top:19%; }
   #galaxy.cake-finale #galaxyControls { bottom:max(3dvh,var(--gap)); }
 }
 @media (max-height:630px) {
+  #galaxy.cake-finale #asciiCake { height:68%; top:19%; }
   #replayCake,#islandBack { height:36px; font-size:13px }
 }

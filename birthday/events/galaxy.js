@@ -148,10 +148,17 @@ function setupGalaxy(details, showPhoto, island) {
       });
     }
     const elapsed = endStart===null ? 0 : (now-endStart)/1000;
-    const text = reduce.matches ? Number(endStart!==null && elapsed<=5.2) : smoothstep(elapsed,0,2.1)*(1-smoothstep(elapsed,4.6,6.1));
-    stars.render(time,angle,pitch,text);
+    const smoother = (x,a,b) => {
+      const t = clamp((x-a)/(b-a),0,1);
+      return t*t*t*(t*(t*6-15)+10);
+    };
+    const textProgress = reduce.matches ? Number(endStart!==null) : smoothstep(elapsed,0,2.1);
+    const liftProgress = reduce.matches ? Number(endStart!==null) : smoother(elapsed,3.1,4.9);
+    const cakeStartTime = 4.3;
+    const cakeFade = reduce.matches ? Number(endStart!==null) : smoothstep(elapsed,cakeStartTime,cakeStartTime+.8);
+    stars.render(time,angle,pitch,textProgress,liftProgress,cakeFade);
 
-    if (endStart!==null && elapsed>5.2) {
+    if (endStart!==null && (elapsed>=cakeStartTime || reduce.matches)) {
       if (!cakeStarted) {
         cakeStarted=true;
         cakeStart=now;
@@ -169,7 +176,7 @@ function setupGalaxy(details, showPhoto, island) {
         cakeRenderer.resize(cw,ch);
       }
       const cakeTime=reduce.matches ? AsciiCake.T_MSG+4 : Math.max(0,(now-cakeStart)/1000);
-      const frame=AsciiCake.stepFrame(cakeScene,cakeTime,100,84,9/14,'Happy Birthday, '+details.name+'!');
+      const frame=AsciiCake.stepFrame(cakeScene,cakeTime,100,84,9/14,'');
       cakeRenderer.render(frame,cakeTime);
     } else if (endStart!==null) {
       if (cakeStarted) cakeStarted=false;
@@ -212,6 +219,7 @@ function createCosmos(canvas,name) {
   const count = 16500, tau = 2*Math.PI;
   const xyz = [], seeds = [];
   const glyph = new T.BufferAttribute(new Float32Array(count*3),3);
+  const glyphTop = new T.BufferAttribute(new Float32Array(count*3),3);
   for (let i=0;i<count;i++) {
     const arm = i%3*tau/3;
     const r = Math.pow(Math.random(),1.38)*1.25;
@@ -222,18 +230,19 @@ function createCosmos(canvas,name) {
   }
   geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   geometry.setAttribute('glyph',glyph);
+  geometry.setAttribute('glyphTop',glyphTop);
   geometry.setAttribute('seed',new T.Float32BufferAttribute(seeds,1));
   const uniforms = {
     size:{value:new T.Vector2()},clock:{value:0},spin:{value:0},pitch:{value:0},
-    lettering:{value:0},dpr:{value:1}
+    lettering:{value:0},lift:{value:0},cakeFade:{value:0},dpr:{value:1}
   };
   const material = new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,
     vertexShader:`
-      attribute vec3 glyph;
+      attribute vec3 glyph, glyphTop;
       attribute float seed;
       uniform vec2 size;
-      uniform float clock,spin,pitch,lettering,dpr;
+      uniform float clock,spin,pitch,lettering,lift,cakeFade,dpr;
       varying vec3 tint;
       varying float brightness;
       void main(){
@@ -246,7 +255,7 @@ function createCosmos(canvas,name) {
           pos = (fixedStar-.5)*size + vec2(5.*sin(spin+seed*743.), 9.*pitch);
           diameter = 1.5+pow(fract(seed*6472.),5.)*8.;
           tint = vec3(.7,.77,1.);
-          brightness = shimmer*.87;
+          brightness = shimmer*.87*mix(1.,.55,cakeFade);
         } else {
           float a = spin+clock*.035;
           vec2 orbit = mat2(cos(a),-sin(a),sin(a),cos(a))*position.xz;
@@ -255,13 +264,16 @@ function createCosmos(canvas,name) {
           vec2 disc = vec2(orbit.x,position.y-orbit.y*(.33+pitch*.22)+.14*orbit.x)*depth*radius;
           float f = smoothstep(0.,1.,clamp(lettering*1.32-seed*.32,0.,1.));
           vec2 offset = vec2(cos(seed*984.),sin(seed*984.))*m*.17*sin(f*3.14159);
-          pos = mix(disc,glyph.xy,f)+offset;
+          vec2 wordPos = mix(glyph.xy,glyphTop.xy,lift);
+          float wordRow = mix(glyph.z,glyphTop.z,lift);
+          pos = mix(disc,wordPos,f)+offset;
           vec3 nebula = mix(vec3(.45,.45,1.),vec3(1.,.36,.73),sin(seed*648.)*.5+.5);
           nebula = mix(vec3(1.,.75,.5),nebula,smoothstep(.0,.31,length(orbit)));
-          vec3 word = mix(vec3(1.,.82,.48),vec3(1.,.27,.56),glyph.z);
+          vec3 word = mix(vec3(1.,.82,.48),vec3(1.,.27,.56),wordRow);
           tint = mix(nebula,word,f);
-          diameter = mix((1.6+6.*pow(seed,6.))*depth,2.+seed*2.2,f)*clamp(m/620.,.76,1.65);
-          brightness = shimmer*mix(.63,.85,f);
+          float shrink = mix(1.,mix(1.,size.x<size.y ? .56 : .72,lift),f);
+          diameter = mix((1.6+6.*pow(seed,6.))*depth,2.+seed*2.2,f)*clamp(m/620.,.76,1.65)*shrink;
+          brightness = shimmer*mix(.63,.92,f);
         }
         float center = size.x<size.y ? .065 : .105;
         pos.y += size.y*mix(center,.035,lettering);
@@ -304,6 +316,36 @@ function createCosmos(canvas,name) {
       glyph.setXYZ(i,(pixel%stamp.width-stamp.width/2)*scale,(stamp.height/2-y)*scale,Number(y>stamp.height-spacing));
     }
     glyph.needsUpdate = true;
+
+    // Single-line compact layout for the lifted header above the ASCII cake
+    const topStamp = document.createElement('canvas');
+    topStamp.width = 1800;
+    topStamp.height = 320;
+    const tctx = topStamp.getContext('2d',{willReadFrequently:true});
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    tctx.font = '210px coiny, nunito, sans-serif';
+    const prefix = 'Happy Birthday, ';
+    const full = prefix + name + '!';
+    const fullW = tctx.measureText(full).width;
+    const prefixW = tctx.measureText(prefix).width;
+    const fit = Math.min(1, 1700 / Math.max(fullW, 1));
+    const splitX = topStamp.width / 2 - (fullW * fit) / 2 + prefixW * fit;
+    tctx.fillText(full, topStamp.width / 2, topStamp.height * .52, 1700);
+    const tPixels = tctx.getImageData(0,0,topStamp.width,topStamp.height).data;
+    const tInk = [];
+    for(let i=3;i<tPixels.length;i+=4) if(tPixels[i]>128) tInk.push(i>>2);
+    const topScale = tall
+      ? Math.min((width*.86)/topStamp.width, (height*.11)/topStamp.height)
+      : Math.min((width*.68)/topStamp.width, (height*.13)/topStamp.height);
+    const topLiftY = height * (tall ? .345 : .35);
+    for(let i=0;i<count;i++){
+      const pixel = tInk[Math.floor(Math.random()*tInk.length)];
+      const x = pixel % topStamp.width;
+      const y = Math.floor(pixel / topStamp.width);
+      glyphTop.setXYZ(i, (x - topStamp.width/2)*topScale, (topStamp.height/2 - y)*topScale + topLiftY, Number(x > splitX));
+    }
+    glyphTop.needsUpdate = true;
   }
   function resize(w,h) {
     const ratio = Math.min(devicePixelRatio,2,Math.sqrt(3200000/(w*h)));
@@ -313,11 +355,13 @@ function createCosmos(canvas,name) {
     uniforms.size.value.set(w,h);
     setText(w,h);
   }
-  return {resize,render(time,angle,pitch,text){
+  return {resize,render(time,angle,pitch,text,lift=0,cakeFade=0){
     uniforms.clock.value = time;
     uniforms.spin.value = -angle;
     uniforms.pitch.value = pitch;
     uniforms.lettering.value = text;
+    uniforms.lift.value = lift;
+    uniforms.cakeFade.value = cakeFade;
     renderer.render(scene,camera);
   }};
 }
