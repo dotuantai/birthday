@@ -1,0 +1,39 @@
+#bouquet { text-align:center; padding:26px 28px 32px; max-height:92dvh; overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 38%,#fffce8 8%,transparent 57%),linear-gradient(172deg,#ffe1eb,#fff8ed 82%);
+}
+#bouquetTitle { font:400 28px/1.24 coiny,nunito,sans-serif; overflow-wrap:anywhere; color:#cb4479; margin:0 18px 10px }
+#flowers { position:relative; width:min(100%,45dvh,380px); aspect-ratio:1; margin:auto }
+#flowerCanvas { position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 9px 7px #a43e5d29) }
+.petalHit { position:absolute; translate:-50% -50%; border-radius:50%; width:22%; aspect-ratio:1 }
+.petalHit[aria-pressed=false]::before {
+  content:'✦'; position:absolute; top:3%; right:4%; color:white; font:24px/1 sans-serif;
+  filter:drop-shadow(0 1px 3px #ec8a50); animation:twinkle .9s infinite alternate;
+}
+.petalHit:nth-child(even)::before { animation-delay:-.6s }
+@media(hover:hover) {
+  .petalHit:hover { background:radial-gradient(circle,#fffab960,transparent 70%) }
+}
+#flowerWords {
+  display:grid; place-items:center; margin:8px auto 13px; min-height:4.35em;
+  font-size:17px; line-height:1.45; text-wrap:balance;
+}
+#bloomAll {
+  height:46px; color:white; background:linear-gradient(#f77da1,#e84a80); border-color:#ffd7e5;
+  box-shadow:0 4px 0 #c43a71,0 9px 20px #bf5c8c2e;
+}
+
+@media (max-width:500px), (max-height:600px) {
+  #bouquet { padding:21px 17px 26px; max-height:94dvh }
+  #bouquetTitle { font-size:23px; margin-inline:32px }
+  #flowerWords { font-size:15px }
+  #bloomAll { padding-inline:20px; font-size:16px }
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px) {
+  #bouquet[open] {
+    width:min(94vw,700px); display:grid; align-items:center; column-gap:15px;
+    grid-template-columns:40% 1fr; padding:18px;
+  }
+  #flowers { grid-row:1 / 4; grid-column:1; width:min(100%,75dvh) }
+  #bouquetTitle { margin:8px 34px 8px 0; font-size:21px }
+  #bloomAll { justify-self:center }
+}

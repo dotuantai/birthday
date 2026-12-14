@@ -1,0 +1,105 @@
+/* The two transparent canvases sit between the stars and the photo prints. */
+#fwSky, #fwSky canvas, #fwGlow, #fwUI {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+#fwSky, #fwGlow { opacity:0 }
+#fwSky { transition:opacity .45s }
+.fireworks-mode #fwSky { opacity:1 }
+#fwGlow { mix-blend-mode:screen }
+.fireworks-mode .sky::after {
+  background:linear-gradient(180deg,#070b29fa 0%,#1b1458f2 38%,#4f247cdb 70%,#ff7b9255),
+             radial-gradient(ellipse at 45% 82%,#ffbd77,#782472 72%);
+  animation:fw-dusk 1.6s ease-out;
+}
+@keyframes fw-dusk { from {opacity:.15} 32% {opacity:.62} to {opacity:1} }
+.fireworks-mode #stars { opacity:.58 }
+.fireworks-mode #stage { cursor:crosshair }
+.fireworks-mode .headline,.fireworks-mode .zoom,.fireworks-mode .hint,
+.fireworks-active #hudPanel,.fireworks-active #focusActionBtn { visibility:hidden;pointer-events:none }
+#fwUI { z-index:24; color:#fffafc; font:900 15px/1.25 nunito,sans-serif }
+#fwUI[hidden],#fwUI [hidden],.fw-finished #fireworksAuto { display:none }
+#fwUI button, #fwSettings button { pointer-events:auto; touch-action:manipulation }
+#fwUI svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round }
+#fwUI button:focus-visible { outline:3px solid #ffe78c;outline-offset:3px }
+.fw-title,.fw-tools { position:absolute;top:max(22px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px }
+.fw-title { left:var(--edge); height:44px;font:400 clamp(20px,2.25vw,36px)/1 coiny,nunito,sans-serif;color:#fff3cf;text-shadow:0 3px 0 #ab5484 }
+.fw-title span { color:#ffda76; font-family:sans-serif }
+.fw-tools { right:var(--edge) }
+#fireworksControls,.fw-tools button {
+  border:1px solid #f6daff55;
+  background:linear-gradient(140deg,#403467dc,#231840ed);
+  backdrop-filter:blur(15px);
+  box-shadow:0 8px 28px #100a3044,inset 0 1px #fff2;
+  border-radius:40px;
+}
+.fw-tools button { height:44px;width:44px }
+#fwSound[aria-pressed=true] .silent,#fwSound[aria-pressed=false] .waves { display:none }
+#fireworksHint,#fwMessage {
+  position:absolute;left:50%;transform:translateX(-50%);text-align:center;
+  text-shadow:0 2px 12px #100624;
+}
+#fireworksHint { top:12%;width:90%;color:#f1e2ff;animation:fw-hint 3.2s ease both }
+#fireworksHint::before,#fireworksHint::after { content:'✦';margin:0 10px;color:#ffd478 }
+@keyframes fw-hint { 0%,100% {opacity:0} 18%,83% {opacity:1} }
+#fwHold {
+  position:absolute;display:none;transform:translate(-50%,-50%);width:60px;height:60px;
+  border-radius:50%;background:conic-gradient(#ffe19b var(--charge),#fff3 0);
+  mask:radial-gradient(transparent 60%,black 62%);
+}
+#fwHold.charged { background:#ff8bc9 }
+#fwMessage {
+  width:min(92%,690px);top:24%; font:400 clamp(26px,4vw,52px)/1.22 coiny,nunito,sans-serif;
+  color:#fff0b9;text-wrap:balance;text-shadow:0 4px 0 #a63b7b,0 8px 24px #16092e;
+  animation:fw-greeting .65s ease-out;
+}
+@keyframes fw-greeting { from {opacity:0;translate:0 20px} }
+.fw-confetti { position:absolute;top:-16px;width:7px;height:12px;border-radius:3px;animation:fw-fall linear both }
+@keyframes fw-fall { to {transform:translate(42px,106vh) rotate(720deg) rotateX(970deg)} }
+#fireworksControls {
+  display:flex;align-items:center;gap:4px; padding:6px;
+  position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  pointer-events:auto;
+}
+#fireworksControls button {
+  gap:8px;height:46px;padding:0 19px;border-radius:28px;white-space:nowrap;
+}
+#fireworksControls button svg { color:#ffe5a0 }
+#fireworksControls #fireworksShow {
+  background:linear-gradient(135deg,#fb6c9d,#bc61d7);
+  box-shadow:inset 0 1px 1px #fff9,0 2px 15px #ed569855;
+}
+#fireworksAuto[aria-pressed=true] { background:#7559c1 }
+@media (hover:hover) {
+  #fwUI button:hover { background-color:#8369be;filter:brightness(1.15);translate:0 -1px }
+}
+#fwSettings { width:min(92vw,392px);padding:25px;color:#563969;background:linear-gradient(145deg,#fffafb,#f5ecff) }
+#fwSettingsTitle { font:400 23px/1.25 coiny,nunito,sans-serif;margin:4px 28px 18px 0;color:#b73c7a }
+#fwSettings label { display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-top:1px solid #925ba71c;font-size:15px }
+#fwSettings input,#fwSettings select { accent-color:#d64891;width:47%;cursor:pointer }
+#fwSettings select { padding:7px;border-radius:12px;border:1px solid #e2caeb;color:inherit;background:white;font:800 14px nunito,sans-serif }
+#fwSettings [type=checkbox] { width:21px;height:21px }
+#fwDone { font-size:26px }
+#fwReset { width:100%;padding:12px;margin-top:14px;border-radius:24px;background:#8a50ba;color:white }
+@media (max-width:540px) {
+  .fw-title,.fw-tools { top:max(15px,env(safe-area-inset-top));gap:6px }
+  .fw-title { font-size:19px }
+  #fireworksHint { font-size:13px;top:max(79px,11%);width:100% }
+  #fireworksHint::before,#fireworksHint::after {margin:0 4px}
+  #fireworksControls { bottom:max(13px,env(safe-area-inset-bottom));padding:4px;gap:2px }
+  #fireworksControls button { padding:0 clamp(7px,2.6vw,15px);height:44px;gap:4px;font-size:13px }
+  #fireworksControls button svg { width:16px;height:16px }
+}
+@media (max-height:490px) {
+  #fireworksHint { top:7%;font-size:13px }
+  .fw-title { display:none }
+  .fw-tools { top:8px }
+  #fireworksControls { bottom:6px;padding:3px }
+  #fireworksControls button { height:36px;font-size:13px;padding:0 12px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #fwUI *,#fwSky,.fireworks-mode .sky::after {animation:none!important;transition:none!important}
+}

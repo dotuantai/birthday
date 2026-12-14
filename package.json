@@ -1,0 +1,11 @@
+{
+  "name": "birthday-nin",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test tests/birthday.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

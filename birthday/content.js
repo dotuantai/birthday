@@ -26,6 +26,24 @@ window.birthday = {
     'Giờ thì cùng thổi nến và ngắm pháo hoa nhé!'
   ],
   signature: 'Thương cậu thật nhiều ♡',
+  fireworks: {
+    enabled: true,
+    autoPlay: false,
+    soundEnabled: true,
+    finaleMessage: 'Chúc cậu một tuổi mới rực rỡ như bầu trời đêm nay!',
+    colors: ['#FF629B','#FFD86B','#B58AFF','#78E8FF','#FF9C78','#6FFFD2'],
+    soundVolume: .6,
+    quality: 'auto',
+    shellType: 'Random',
+    shellSize: 2,
+    skyLighting: true,
+    islandLighting: true,
+    brightness: .8,
+    longExposure: false,
+    birthdayPatterns: ['heart','star','crown','butterfly','cake','name','happyBirthday'],
+    maxActiveBursts: 8,
+    showDuration: 35
+  },
   photos: [
     { file: '01.jpg', caption: 'Có nhau là vui' },
     { file: '02.jpg', caption: 'Một ngày đi thật xa' },

@@ -4,7 +4,7 @@ function setupBouquet(island, details) {
   const byId = id => document.getElementById(id);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const bouquet = byId('bouquet');
-  const {root, heads, unfold} = island.bouquet;
+  const { root, heads, unfold } = island.bouquet;
   const opened = new Set();
   const growth = heads.map(() => 0);
   const bloomAt = heads.map(() => 0);
@@ -28,7 +28,7 @@ function setupBouquet(island, details) {
     targets[index].setAttribute('aria-pressed', 'true');
     allButton.textContent = opened.size === heads.length ? 'Ngắm lại từ đầu' : bloomLabel;
   }
-  const targets = heads.map(({head}, index) => {
+  const targets = heads.map(({ head }, index) => {
     const target = document.createElement('button');
     target.className = 'petalHit';
     target.setAttribute('aria-label', 'Bông hoa thứ ' + (index + 1));
@@ -59,7 +59,7 @@ function setupBouquet(island, details) {
   function renderFlowers(now) {
     const delta = Math.min(.07, (now - lastTime) / 1000);
     lastTime = now;
-    heads.forEach(({head}, index) => {
+    heads.forEach(({ head }, index) => {
       const end = opened.has(index) ? 1 : 0;
       if (!end || now >= bloomAt[index] || reduceMotion.matches) {
         growth[index] += (end - growth[index]) * (reduceMotion.matches ? 1 : 1 - Math.exp(-6 * delta));
@@ -70,16 +70,17 @@ function setupBouquet(island, details) {
     renderer.render(flowerScene, camera);
     frame = requestAnimationFrame(renderFlowers);
   }
-  byId('bouquetBtn').onclick = () => {
+  function openBouquet() {
     if (!renderer) {
-      renderer = new THREE.WebGLRenderer({canvas:byId('flowerCanvas'), alpha:true, antialias:true});
+      renderer = new THREE.WebGLRenderer({ canvas: byId('flowerCanvas'), alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     }
     bouquet.showModal();
     resizeFlowers();
     lastTime = performance.now();
     renderFlowers(lastTime);
-  };
+  }
   window.addEventListener('resize', resizeFlowers);
   bouquet.addEventListener('close', () => cancelAnimationFrame(frame));
+  return { open: openBouquet };
 }

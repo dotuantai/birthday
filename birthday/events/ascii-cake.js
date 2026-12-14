@@ -1,6 +1,6 @@
 'use strict';
 
-// ASCII 3D cake engine adapted from the original index.html engine.
+// ASCII 3D cake for the galaxy finale.
 // The cake uses real 3D geometry, a depth buffer and a two-pass bloom canvas;
 // no image, video or regular Three.js cake model is used.
 (function () {

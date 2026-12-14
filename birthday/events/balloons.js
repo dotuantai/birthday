@@ -50,7 +50,7 @@ function setupBalloons(details) {
     field.append(button);
   });
 
-  byId('balloonsBtn').onclick = () => dialog.showModal();
+  function openBalloons() { dialog.showModal(); }
   byId('replayBalloons').onclick = () => {
     count = 0;
     buttons.forEach(button => button.disabled = false);
@@ -59,7 +59,7 @@ function setupBalloons(details) {
     byId('balloonGame').hidden = false;
     byId('balloonsTitle').textContent = 'Thả bóng bay';
     status.textContent = '';
-    buttons[0].focus({preventScroll:true});
+    buttons[0].focus({ preventScroll: true });
   };
   byId('saveCard').onclick = () => {
     const link = document.createElement('a');
@@ -74,7 +74,7 @@ function setupBalloons(details) {
     prize.hidden = false;
     byId('balloonsTitle').textContent = 'Thiệp tặng ' + details.name;
     status.textContent = 'Đã mở thiệp sinh nhật. Bạn có thể tải thiệp về máy.';
-    if (dialog.open) byId('saveCard').focus({preventScroll:true});
+    if (dialog.open) byId('saveCard').focus({ preventScroll: true });
   }
 
   // The game and the printable card share the same six balloon illustrations.
@@ -91,7 +91,7 @@ function setupBalloons(details) {
     ctx.stroke(new Path2D(path));
   }
   function paintBalloon(ctx, index) {
-    const [,light,mid,dark] = palette[index];
+    const [, light, mid, dark] = palette[index];
     const ink = '#582f51';
     ctx.fillStyle = dark;
     ctx.fill(new Path2D('M100 196 L111 217 Q99 222 89 217Z'));
@@ -105,13 +105,13 @@ function setupBalloons(details) {
     oval(ctx, 55, 44, 9, 22, '#ffffffb8', .77);
     oval(ctx, 82, 25, 5, 4, '#ffffffd9');
     stroke(ctx, 'M163 144 Q153 164 137 175', '#ffffff69', 6);
-    for (const x of [71,129]) {
+    for (const x of [71, 129]) {
       oval(ctx, x < 100 ? 55 : 145, 129, 13, 7.5, '#fa52868a');
       if (index % 3 === 1 || (index % 3 === 2 && x > 100)) {
-        stroke(ctx, 'M' + (x-9) + ' 116 q9 -15 18 0', ink, 6);
+        stroke(ctx, 'M' + (x - 9) + ' 116 q9 -15 18 0', ink, 6);
       } else {
         oval(ctx, x, 112, 6, 9, ink);
-        oval(ctx, x-1, 109, 2.1, 2.5, 'white');
+        oval(ctx, x - 1, 109, 2.1, 2.5, 'white');
       }
     }
     if (index % 3 === 1) {
@@ -123,7 +123,7 @@ function setupBalloons(details) {
     }
   }
 
-  // All artwork is drawn locally, including when birthday.html is opened offline.
+  // Draw the card locally so it also works offline.
   function drawCard() {
     const ctx = card.getContext('2d');
     const message = details.cardMessage.replaceAll('{name}', details.name);
@@ -162,36 +162,36 @@ function setupBalloons(details) {
     titleLine('Happy Birthday,', 155, 107, '#ffdf82');
     titleLine(details.name + '!', 300, 145, '#ff759e');
 
-    const positions = [[245,325,-.23],[840,330,.22],[145,527,-.37],[935,537,.34],
-                       [331,560,-.15],[749,570,.12]];
-    positions.forEach(([x,y,tilt]) => {
+    const positions = [[245, 325, -.23], [840, 330, .22], [145, 527, -.37], [935, 537, .34],
+    [331, 560, -.15], [749, 570, .12]];
+    positions.forEach(([x, y, tilt]) => {
       const hand = x < 540 ? 400 : 680;
       const knotX = x - 120 * Math.sin(tilt), knotY = y + 100 + 120 * Math.cos(tilt);
       stroke(ctx, 'M' + knotX + ' ' + knotY + ' Q' + knotX + ' 855 ' + hand + ' 990', '#95658f', 4);
     });
-    positions.forEach(([x,y,tilt],index) => {
+    positions.forEach(([x, y, tilt], index) => {
       ctx.save();
-      ctx.translate(x,y + 100);
+      ctx.translate(x, y + 100);
       ctx.rotate(tilt);
-      ctx.scale(1.12,1.12);
-      ctx.translate(-100,-100);
-      paintBalloon(ctx,index);
+      ctx.scale(1.12, 1.12);
+      ctx.translate(-100, -100);
+      paintBalloon(ctx, index);
       ctx.restore();
     });
 
     // The island bunny, holding both bunches of ribbons.
     const fur = '#fffaf1', pink = '#ff99b6', ink = '#60374f';
-    for (const side of [-1,1]) {
-      oval(ctx, 540 + side*84, 688, 49, 149, fur, side*.16);
-      oval(ctx, 540 + side*84, 685, 27, 114, pink, side*.16);
+    for (const side of [-1, 1]) {
+      oval(ctx, 540 + side * 84, 688, 49, 149, fur, side * .16);
+      oval(ctx, 540 + side * 84, 685, 27, 114, pink, side * .16);
     }
     oval(ctx, 540, 1044, 165, 175, '#ffe4e4');
     oval(ctx, 540, 840, 203, 166, fur);
-    for (const side of [-1,1]) {
-      oval(ctx, 540 + side*73, 846, 14, 19, ink);
-      oval(ctx, 536 + side*73, 840, 4, 5, '#fff');
-      oval(ctx, 540 + side*128, 886, 35, 18, '#ffb8c6');
-      oval(ctx, 540 + side*143, 992, 44, 58, fur, side*.45);
+    for (const side of [-1, 1]) {
+      oval(ctx, 540 + side * 73, 846, 14, 19, ink);
+      oval(ctx, 536 + side * 73, 840, 4, 5, '#fff');
+      oval(ctx, 540 + side * 128, 886, 35, 18, '#ffb8c6');
+      oval(ctx, 540 + side * 143, 992, 44, 58, fur, side * .45);
     }
     stroke(ctx, 'M511 875 q14 21 29 0 q15 21 29 0', ink, 7);
     oval(ctx, 540, 866, 11, 8, ink);
@@ -205,7 +205,7 @@ function setupBalloons(details) {
     ctx.fill(new Path2D('M540 1080 C327 960 495 887 540 965 C585 887 753 960 540 1080Z'));
     ctx.fillStyle = fur;
     ctx.fillRect(0, 1120, 1080, 230);
-    for (let i = 0; i < 9; i++) oval(ctx, 135*i, 1156, 108, 65, fur);
+    for (let i = 0; i < 9; i++) oval(ctx, 135 * i, 1156, 108, 65, fur);
     ctx.fillStyle = '#74466d';
     ctx.font = '900 45px nunito, sans-serif';
     const words = message.split(/\s+/);
@@ -213,13 +213,14 @@ function setupBalloons(details) {
     if (ctx.measureText(message).width < 950) {
       ctx.fillText(message, 540, 1226);
     } else {
-      ctx.fillText(words.slice(0,split).join(' '), 540, 1190, 944);
+      ctx.fillText(words.slice(0, split).join(' '), 540, 1190, 944);
       ctx.fillText(words.slice(split).join(' '), 540, 1254, 944);
     }
     ctx.strokeStyle = '#fff7ee';
     ctx.lineWidth = 15;
     ctx.beginPath();
-    ctx.roundRect(24,24,1032,1302,52);
+    ctx.roundRect(24, 24, 1032, 1302, 52);
     ctx.stroke();
   }
+  return { open: openBalloons };
 }

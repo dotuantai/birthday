@@ -1,9 +1,16 @@
-import { copyFile, cp, mkdir } from 'node:fs/promises';
+import { copyFile, cp, mkdir, rm } from 'node:fs/promises';
 
-// Keep the original cake at index.html in the source folder.
-await mkdir('dist', { recursive: true });
+const source = new URL('./birthday/', import.meta.url);
+const output = new URL('./dist/', import.meta.url);
+const assets = new URL('birthday/', output);
+
+// Only replace generated assets. Renamed scripts must not survive a rebuild.
+await mkdir(output, { recursive: true });
 await Promise.all([
-  copyFile('birthday.html', 'dist/index.html'),
-  copyFile('index.html', 'dist/ascii.html'),
-  cp('birthday', 'dist/birthday', { recursive: true })
+  rm(assets, { recursive: true, force: true }),
+  rm(new URL('ascii.html', output), { force: true })
+]);
+await Promise.all([
+  copyFile(new URL('index.html', import.meta.url), new URL('index.html', output)),
+  cp(source, assets, { recursive: true })
 ]);
